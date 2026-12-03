@@ -1,21 +1,23 @@
-# Add the full MeetMind source to this repository
+# Push the full MeetMind source to GitHub
 
-The GitHub repository is https://github.com/ashishjha-ai/MeetMind. The README, ignore rules, and documentation have been added. To add the complete source tree from the prepared ZIP:
+The repository already contains the project overview and setup documentation:
 
-1. Download and extract the **MeetMind 0.4.0 source ZIP** provided in this chat.
-2. Clone the repository:
+https://github.com/ashishjha-ai/MeetMind
+
+To upload the complete application source, tests, website, and assets from Windows:
+
+1. Download and extract `MeetMind-0.4.0-source.zip`.
+2. Make sure [Git for Windows](https://git-scm.com/download/win) is installed.
+3. Open PowerShell in the extracted `MeetMind` folder.
+4. Run:
 
    ```powershell
-   git clone https://github.com/ashishjha-ai/MeetMind.git
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   .\PUSH_TO_GITHUB.ps1
    ```
 
-3. Copy the extracted `MeetMind` folder contents into the cloned `MeetMind` folder, replacing the README if prompted. Keep `.gitignore` and do not copy `node_modules`, `.venv`, `dist`, `server/.env`, cache files, or API keys.
-4. From the cloned repository folder, run:
+5. Press Enter to accept the default local clone folder, or enter a different folder. Authenticate with GitHub when Git asks.
 
-   ```powershell
-   git add .
-   git commit -m "feat: add MeetMind source, tests, and documentation"
-   git push origin main
-   ```
+The script clones or updates `ashishjha-ai/MeetMind`, copies the project source, stages the changes, commits them, and pushes to `main`. It excludes `node_modules`, `dist`, Python environments/caches, and `.env` files.
 
-Authenticate with GitHub when Git prompts you. Never place a personal access token in a source file.
+Never add an API key, password, meeting recording, private transcript, or local `server/.env` file to a public repository.

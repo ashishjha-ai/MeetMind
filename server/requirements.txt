@@ -1,0 +1,7 @@
+# MeetMind sidecar (Python 3.10+). Install:  pip install -r server/requirements.txt
+faster-whisper>=1.0         # speech-to-text (decodes WebM itself via bundled PyAV)
+numpy>=1.24
+pytesseract>=0.3.10         # OCR (also needs the Tesseract program; set TESSERACT_CMD or add it to PATH)
+Pillow>=10.0
+PyAudioWPatch>=0.2.12 ; sys_platform == "win32"   # WASAPI loopback = "Computer Audio" (Windows only)
+# No longer needed: sounddevice, soundfile (microphone/Stereo-Mix code was removed)

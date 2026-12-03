@@ -24,12 +24,14 @@ if (Test-Path (Join-Path $ClonePath '.git')) {
     if ($LASTEXITCODE -ne 0) { throw 'Git clone failed. Check your internet connection and GitHub access.' }
 }
 
+# Copy project source while excluding local-only, generated, and secret files.
 $excludeDirs = @('.git', 'node_modules', 'dist', '.venv', 'venv', '__pycache__', '.pytest_cache', '.mypy_cache', 'coverage')
 $excludeFiles = @('.env', '*.pyc', '*.pyo', '*.log')
 $copyArgs = @($SourceRoot, $ClonePath, '/E', '/XD') + $excludeDirs + @('/XF') + $excludeFiles + @('/R:2', '/W:1', '/NFL', '/NDL', '/NP')
 & robocopy @copyArgs
 if ($LASTEXITCODE -ge 8) { throw "File copy failed (robocopy exit code $LASTEXITCODE)." }
 
+# Safety check: a local server/.env must never be committed.
 $localEnv = Join-Path $ClonePath 'server\.env'
 if (Test-Path $localEnv) { Remove-Item -Force $localEnv }
 

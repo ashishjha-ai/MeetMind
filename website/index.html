@@ -1,0 +1,1391 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en" style=""><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>MeetMind — Every meeting. Every stream. One clear mind.</title>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FFFFFF;
+        color: #08090B;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    /* Clean custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D1D5DB;
+    }
+    .wavy-underline {
+      text-decoration-line: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: #F52D68;
+      text-decoration-thickness: 3px;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#FFFFFF",
+            background: "#FFFFFF",
+            "on-surface": "#08090B",
+            "on-background": "#08090B",
+            primary: "#F52D68",
+            "brand-orange": "#FFAD45",
+            "brand-coral": "#FF604F",
+            "brand-red": "#F52D68",
+            "brand-cyan": "#08BDE0",
+            "brand-teal": "#08BFAE",
+            "surface-container": "#F8F9FA",
+            "surface-container-low": "#FCFCFD",
+            "surface-container-highest": "#F1F3F5",
+            outline: "#CED4DA",
+            "outline-variant": "#E9ECEF"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "1.5rem",
+            "xl": "2rem",
+            "full": "9999px"
+          },
+          fontFamily: {
+            headline: ["DM Sans", "sans-serif"],
+            display: ["DM Sans", "sans-serif"],
+            body: ["DM Sans", "sans-serif"],
+            label: ["DM Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#FFFFFF] font-body text-[#08090B] antialiased selection:bg-[#FF604F]/20 selection:text-[#08090B]">
+<!-- Top Floating Navigation -->
+<header class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] md:w-[calc(100%-3rem)] max-w-7xl z-50 bg-white/90 backdrop-blur-xl border border-outline-variant/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-full transition-all duration-300">
+<div class="h-16 px-5 sm:px-6 lg:px-8 flex items-center justify-between">
+<!-- Brand Logo / Scroll to top -->
+<a class="text-2xl font-headline font-bold text-[#08090B] flex items-center gap-2.5 group" href="#hero">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant/80 shadow-xs group-hover:scale-105 transition-transform">
+<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24">
+<path d="M4 12V15M8 9V17M12 6V19M16 10V16M20 12V14" stroke="url(#logo_grad)" stroke-linecap="round" stroke-width="2.5"></path>
+<defs>
+<linearGradient gradientUnits="userSpaceOnUse" id="logo_grad" x1="4" x2="20" y1="6" y2="19">
+<stop stop-color="#FFAD45"></stop>
+<stop offset="0.3" stop-color="#FF604F"></stop>
+<stop offset="0.6" stop-color="#F52D68"></stop>
+<stop offset="0.8" stop-color="#08BDE0"></stop>
+<stop offset="1" stop-color="#08BFAE"></stop>
+</linearGradient>
+</defs>
+</svg>
+</div>
+<span class="flex items-center tracking-tight font-black">
+<span class="text-[#FFAD45]">M</span><span class="text-[#FF604F]">e</span><span class="text-[#F52D68]">e</span><span class="text-[#08BDE0]">t</span><span class="text-[#08BFAE]">M</span><span class="text-[#08090B]">ind</span>
+</span>
+</a>
+<!-- Desktop Nav links with smooth anchor jump -->
+<nav class="hidden lg:flex items-center gap-1">
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#features">Features</a>
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#how-it-works">How It Works</a>
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#use-cases">Use Cases</a>
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#pricing">Pricing</a>
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#faq">FAQ</a>
+<a class="text-sm font-medium text-on-surface hover:text-[#F52D68] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#reviews">Reviews</a>
+<a class="text-sm font-bold text-[#F52D68] hover:text-[#08090B] transition-colors px-4 py-2 rounded-full hover:bg-surface-container" href="#download">Download</a>
+</nav>
+<!-- Nav Action CTAs -->
+<div class="flex items-center gap-2 sm:gap-3">
+<button class="text-sm font-bold text-on-surface hover:text-[#F52D68] transition-colors px-3 py-2 cursor-pointer" onclick="scrollToAuth('login')">
+          Log In
+        </button>
+<button class="hidden sm:inline-flex text-sm font-bold text-on-surface px-4 py-2 rounded-full hover:bg-surface-container transition-all items-center gap-1 border border-transparent hover:border-outline-variant" onclick="scrollToAuth('signup')">
+          Get Started <span class="material-symbols-outlined text-sm">arrow_downward</span>
+</button>
+<button class="bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] text-white font-bold text-sm px-5 sm:px-6 py-2.5 rounded-full shadow-[0_4px_16px_rgba(245,45,104,0.25)] hover:opacity-95 hover:shadow-[0_6px_20px_rgba(245,45,104,0.35)] transition-all" onclick="scrollToAuth('signup')">
+          Sign Up
+        </button>
+<div class="w-8 h-8 rounded-full ml-1 border border-outline-variant flex items-center justify-center bg-surface-container text-xs font-bold text-[#08090B]/70" title="User Session">
+          M
+        </div>
+</div>
+</div>
+</header>
+<main class="w-full bg-[#FFFFFF]">
+<!-- HERO SECTION with Interactive Live Waveform Canvas -->
+<section class="relative w-full min-h-[calc(100vh-2rem)] pt-32 pb-16 lg:pb-24 flex items-center overflow-hidden bg-surface" id="hero">
+<!-- Animated Waveform Canvas Background -->
+<canvas class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40" id="waveformCanvas" width="1280" height="992"></canvas>
+<div class="relative z-10 max-w-7xl mx-auto w-full px-6 lg:px-12 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
+<!-- Left Hero Column -->
+<div class="flex flex-col items-start max-w-xl text-left">
+<div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface-container border border-outline-variant/80 mb-6 backdrop-blur-md shadow-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-[#F52D68] animate-ping"></span>
+<span class="text-xs font-bold tracking-wider uppercase text-on-surface">AI-Powered Intelligence</span>
+</div>
+<h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-on-surface/70 mb-3">
+            Your ideas. Your conversations. Understood.
+          </h2>
+<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-on-surface tracking-tight leading-[1.12] mb-6">
+            Every meeting. Every stream. <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] wavy-underline">One clear mind.</span>
+</h1>
+<p class="text-base sm:text-lg text-on-surface/80 mb-8 leading-relaxed font-normal">
+            Capture conversations, transcribe audio, extract on-screen text, and turn every session into useful insights without lifting a finger.
+          </p>
+<div class="flex flex-wrap items-center gap-4 sm:gap-6">
+<a class="text-sm font-bold text-on-surface hover:text-[#F52D68] transition-colors flex items-center gap-2 px-1 py-2" href="#how-it-works">
+              Explore MeetMind
+              <span class="material-symbols-outlined text-sm">visibility</span>
+</a>
+<a class="bg-surface-container hover:bg-surface-container-highest text-on-surface font-bold text-sm px-6 py-3 rounded-full transition-all flex items-center gap-2 border border-outline-variant/80 shadow-xs hover:shadow-sm" href="#features">
+              Discover Features 
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<!-- Platform Compatibility Icons (Strictly Brand / Gray tones) -->
+<div class="mt-12 pt-8 border-t border-outline-variant/70 flex flex-col gap-3 w-full">
+<span class="text-[11px] font-bold uppercase tracking-wider text-on-surface/50">Compatible across browser tabs &amp; streams</span>
+<div class="flex items-center gap-5 sm:gap-6 text-on-surface/80 flex-wrap">
+<!-- Brave -->
+<div class="group relative" title="Brave Browser">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+<path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm0 3.27c4.8 0 8.73 3.93 8.73 8.73 0 1.25-.27 2.43-.75 3.5l-4.57-7.9c-.39-.68-1.12-1.1-1.92-1.1h-3.04l1.5-2.6c.35-.6 1-1.03 1.75-1.03h3.3zm-8.32 8.32c0-2.88 1.63-5.38 4-6.6l2.76 4.78-2.58 4.47c-2.43-1.22-4.18-3.7-4.18-6.65zm5.54 7.64L7.75 16.5l3.8-6.58h4.42l-5.43 9.41z" fill="#FF604F"></path>
+</svg>
+</div>
+<!-- Chrome -->
+<div class="group relative" title="Google Chrome">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" viewBox="0 0 24 24">
+<path d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.4 3.6 1.5 7.4l3.7 2.9C6.1 7.2 8.8 5 12 5z" fill="#FF604F"></path>
+<path d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z" fill="#08BDE0"></path>
+<path d="M5.2 14.7c-.2-.7-.4-1.5-.4-2.7s.2-2 .4-2.7L1.5 6.4C.5 8.4 0 10.6 0 12s.5 3.6 1.5 5.6l3.7-2.9z" fill="#FFAD45"></path>
+<path d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.9-2.2-6.8-5.3L1.5 15.8C3.4 19.6 7.4 23 12 23z" fill="#08BFAE"></path>
+</svg>
+</div>
+<!-- YouTube -->
+<div class="group relative" title="YouTube">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="#F52D68" viewBox="0 0 24 24">
+<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
+</svg>
+</div>
+<!-- Google Meet -->
+<div class="group relative" title="Google Meet">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="#08BFAE" viewBox="0 0 24 24">
+<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"></path>
+<path d="M12 7l-4 4 4 4v-3h4v-2h-4V7z"></path>
+</svg>
+</div>
+<!-- Zoom -->
+<div class="group relative" title="Zoom Web">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="#08BDE0" viewBox="0 0 24 24">
+<path d="M18 10.48V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4.48l4 3.98v-11l-4 3.98z"></path>
+</svg>
+</div>
+<!-- Teams (Clean neutral tone) -->
+<div class="group relative" title="Microsoft Teams">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="#08BDE0" viewBox="0 0 24 24">
+<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"></path>
+<path d="M7 9h10v2H7zm0 4h7v2H7z"></path>
+</svg>
+</div>
+<!-- Twitch (Clean neutral brand cyan/coral) -->
+<div class="group relative" title="Twitch Streams">
+<svg class="w-5 h-5 hover:scale-110 transition-transform" fill="#FF604F" viewBox="0 0 24 24">
+<path d="M2.149 0L.5 4.308v16.154h5.385V24h3.231l3.23-3.538h4.847L23.5 14.538V0H2.149zm19.231 13.769l-3.231 3.231h-5.385l-3.23 3.538v-3.538H4.308V2.154h17.072v11.615zM16.154 7.077h2.154v5.385h-2.154V7.077zm-6.462 0h2.154v5.385H9.692V7.077z"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Hero Column: Interactive Floating Auth Card -->
+<div class="w-full max-w-md" id="authCardContainer">
+<div class="bg-white p-7 sm:p-9 lg:p-10 rounded-[1.75rem] shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-outline-variant/80 backdrop-blur-xl relative transition-all duration-300">
+<!-- Badge -->
+<div class="absolute -top-3 -right-3 bg-surface-container border border-outline-variant/80 text-on-surface text-xs font-bold px-4 py-1.5 rounded-full shadow-xs" id="authCardBadge">
+              Secure Login
+            </div>
+<!-- Tab Switcher (Log In / Sign Up) -->
+<div class="flex items-center p-1 bg-surface-container rounded-full mb-6 border border-outline-variant/60">
+<button class="flex-1 py-1.5 text-xs font-bold rounded-full transition-all bg-white text-on-surface shadow-xs" id="tabLoginBtn" onclick="switchAuthTab('login')" type="button">
+                Log In
+              </button>
+<button class="flex-1 py-1.5 text-xs font-bold rounded-full transition-all text-on-surface/60 hover:text-on-surface" id="tabSignupBtn" onclick="switchAuthTab('signup')" type="button">
+                Sign Up
+              </button>
+</div>
+<!-- Header Titles -->
+<div class="mb-6">
+<h3 class="text-2xl font-black text-on-surface mb-1" id="authTitle">Log in to MeetMind</h3>
+<p class="text-xs sm:text-sm text-on-surface/70" id="authSubtitle">Enter your details to access your workspace.</p>
+</div>
+<!-- Quick SSO button -->
+<button class="w-full flex items-center justify-center gap-3 bg-surface-container hover:bg-surface-container-highest text-on-surface font-bold text-sm py-3 px-6 rounded-full transition-all border border-outline-variant/80 shadow-xs mb-5 group active:scale-[0.99]" onclick="mockGoogleAuth()" type="button">
+<svg class="w-4 h-4" viewBox="0 0 24 24">
+<path d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" fill="#08BDE0"></path>
+<path d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.15v3.15C3.12 21.31 7.23 24 12 24z" fill="#08BFAE"></path>
+<path d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.15C.42 8.08 0 9.75 0 11.5s.42 3.42 1.15 4.9l4.12-2.16z" fill="#FFAD45"></path>
+<path d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.12 2.69 1.15 6.6l4.12 3.16c.95-2.85 3.6-4.96 6.73-4.96z" fill="#FF604F"></path>
+</svg>
+<span class="">Continue with Google</span>
+</button>
+<div class="flex items-center gap-4 mb-5">
+<div class="flex-1 h-px bg-outline-variant"></div>
+<span class="text-[11px] font-bold text-on-surface/50 uppercase tracking-wider">or email</span>
+<div class="flex-1 h-px bg-outline-variant"></div>
+</div>
+<!-- Dynamic Form -->
+<form class="space-y-4" id="authForm" onsubmit="handleAuthSubmit(event)">
+<!-- Name Field (Visible on Sign Up) -->
+<div class="hidden" id="nameFieldGroup">
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-1.5">Full Name</label>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm px-4 py-3 rounded-full border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#F52D68] transition-all" id="authNameInput" placeholder="Alex Morgan" type="text">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-1.5">Email address</label>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm px-4 py-3 rounded-full border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#F52D68] transition-all" id="authEmailInput" placeholder="name@example.com" required="" type="email">
+</div>
+<div id="passwordFieldGroup">
+<div class="flex items-center justify-between mb-1.5">
+<label class="text-xs font-bold uppercase tracking-wider text-on-surface/70">Password</label>
+<button class="text-xs font-bold text-[#F52D68] hover:underline focus:outline-none" onclick="switchAuthTab('forgot')" type="button">Forgot password?</button>
+</div>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm px-4 py-3 rounded-full border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#F52D68] transition-all" id="authPasswordInput" placeholder="••••••••••••" type="password">
+</div>
+<div class="hidden text-xs py-2 px-3 rounded-lg font-medium" id="authFeedback"></div>
+<button class="w-full bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] text-white font-bold text-sm py-3.5 px-6 rounded-full shadow-[0_4px_20px_rgba(245,45,104,0.3)] hover:opacity-95 transition-all mt-2 flex items-center justify-center gap-2" id="authSubmitBtn" type="submit">
+<span id="authSubmitText" class="">Log In</span>
+<span class="hidden material-symbols-outlined animate-spin text-base" id="authSubmitSpinner">progress_activity</span>
+</button>
+</form>
+<div class="mt-6 text-center">
+<p class="text-xs sm:text-sm text-on-surface/70" id="authToggleFooter">
+                Don't have an account? 
+                <button class="font-bold text-[#F52D68] hover:underline ml-1" onclick="switchAuthTab('signup')" type="button">Sign up</button>
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION: FEATURES (#features) -->
+<section class="py-24 px-6 lg:px-12 max-w-7xl mx-auto border-t border-outline-variant/60" id="features">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">
+          Core Capabilities
+        </div>
+<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-4">
+          Your whole session, <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FFAD45] via-[#F52D68] to-[#08BFAE]">understood.</span>
+</h2>
+<p class="text-base sm:text-lg text-on-surface/70">
+          Real-time intelligent tools built directly into your browser extension.
+        </p>
+</div>
+<!-- Feature Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+<!-- Feature 1 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#FFAD45]/10 border border-[#FFAD45]/20 flex items-center justify-center text-[#FFAD45] mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">graphic_eq</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Audio Recording &amp; Live Transcription</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Capture meeting audio and live streams into synchronized timestamped text with high speaker precision directly in your browser.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#F52D68] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('audio')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#FF604F]/10 border border-[#FF604F]/20 flex items-center justify-center text-[#FF604F] mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">crop_free</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Screen OCR &amp; Text Extraction</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Drag-to-select any region of video, slide, or webpage to instantly capture code, tabular data, diagrams, and locked text.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#F52D68] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('ocr')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#F52D68]/10 border border-[#F52D68]/20 flex items-center justify-center text-[#F52D68] mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">auto_awesome</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">AI Summaries &amp; Key Takeaways</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Distill hour-long lectures into key decisions, action items, executive recaps, and clear structured bullet points.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#F52D68] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('summary')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#08BDE0]/10 border border-[#08BDE0]/20 flex items-center justify-center text-[#08BDE0] mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">chat_bubble</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Ask AI Context Assistant</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Chat directly with captured meeting notes, ask clarifying questions, request code snippets, and get instant explanations in context.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#08BDE0] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('chat')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 5 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-[#08BFAE]/10 border border-[#08BFAE]/20 flex items-center justify-center text-[#08BFAE] mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">translate</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Multi-Language Translation</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Translate captured audio transcripts and OCR text across 30+ languages in real time without missing critical technical vocabulary.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#08BFAE] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('translate')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 6 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all flex flex-col justify-between group">
+<div>
+<div class="w-12 h-12 rounded-xl bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface mb-5 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-2xl">history_edu</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Session History &amp; Note Organizer</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6">
+              Search transcripts by keyword, tags, or dates, and jump directly to the exact millisecond in your source recording.
+            </p>
+</div>
+<button class="text-xs font-bold text-[#F52D68] flex items-center gap-1.5 hover:gap-2.5 transition-all self-start" onclick="openFeatureModal('history')">
+            Learn More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SECTION: HOW IT WORKS (#how-it-works) -->
+<section class="py-24 px-6 lg:px-12 bg-surface-container-low border-t border-outline-variant/60" id="how-it-works">
+<div class="max-w-7xl mx-auto">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">
+            Workflow Overview
+          </div>
+<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-4">
+            Designed to live seamlessly in your browser.
+          </h2>
+<p class="text-base sm:text-lg text-on-surface/70">
+            No clunky third-party bots joining your confidential calls. Just a high-speed browser extension.
+          </p>
+</div>
+<!-- Interactive Step Selector -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto mb-12">
+<button class="workflow-tab text-left p-4 rounded-xl border border-[#F52D68] bg-white shadow-xs transition-all" id="stepTab-1" onclick="setWorkflowStep(1)">
+<span class="text-xs font-bold text-[#F52D68] block mb-1">STEP 01</span>
+<span class="text-sm font-bold text-on-surface">Open Extension</span>
+</button>
+<button class="workflow-tab text-left p-4 rounded-xl border border-outline-variant/80 bg-surface-container hover:bg-white transition-all" id="stepTab-2" onclick="setWorkflowStep(2)">
+<span class="text-xs font-bold text-on-surface/50 block mb-1">STEP 02</span>
+<span class="text-sm font-bold text-on-surface">Capture Content</span>
+</button>
+<button class="workflow-tab text-left p-4 rounded-xl border border-outline-variant/80 bg-surface-container hover:bg-white transition-all" id="stepTab-3" onclick="setWorkflowStep(3)">
+<span class="text-xs font-bold text-on-surface/50 block mb-1">STEP 03</span>
+<span class="text-sm font-bold text-on-surface">Live Results</span>
+</button>
+<button class="workflow-tab text-left p-4 rounded-xl border border-outline-variant/80 bg-surface-container hover:bg-white transition-all" id="stepTab-4" onclick="setWorkflowStep(4)">
+<span class="text-xs font-bold text-on-surface/50 block mb-1">STEP 04</span>
+<span class="text-sm font-bold text-on-surface">Export &amp; Chat</span>
+</button>
+</div>
+<!-- Interactive Realistic Browser Mockup -->
+<div class="bg-white border border-outline-variant/80 rounded-2xl shadow-[0_25px_60px_rgba(0,0,0,0.08)] overflow-hidden max-w-5xl mx-auto">
+<!-- Browser Top Chrome -->
+<div class="h-10 bg-[#F8F9FA] border-b border-outline-variant/80 px-4 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-[#FF604F]/60"></span>
+<span class="w-3 h-3 rounded-full bg-[#FFAD45]/60"></span>
+<span class="w-3 h-3 rounded-full bg-[#08BFAE]/60"></span>
+</div>
+<!-- Mock Address Bar -->
+<div class="bg-white border border-outline-variant/70 rounded-md px-4 py-1 text-xs text-on-surface/60 font-mono w-1/2 text-center flex items-center justify-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[13px] text-[#08BFAE]">lock</span>
+<span id="mockUrl" class="">meet.google.com/qrx-mnzk-opt</span>
+</div>
+<!-- Extension icon in toolbar -->
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-white border border-[#F52D68] flex items-center justify-center shadow-xs">
+<span class="text-[10px] font-black text-[#F52D68]">M</span>
+</div>
+</div>
+</div>
+<!-- Browser Inner Viewport (Split Layout: Meeting + MeetMind Side Panel) -->
+<div class="grid grid-cols-1 md:grid-cols-12 min-h-[420px] bg-[#0A0D14]">
+<!-- Left: Simulated Video Stream / Slides -->
+<div class="md:col-span-7 lg:col-span-8 p-6 flex flex-col justify-between relative bg-gradient-to-br from-[#121620] to-[#08090B] border-r border-[#222734]">
+<!-- Overlay indicator -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+<span class="text-[11px] font-medium text-white/90">LIVE 48:12</span>
+</div>
+<div class="hidden absolute top-20 left-12 right-24 bottom-24 border-2 border-dashed border-[#08BDE0] bg-[#08BDE0]/10 rounded-lg flex items-center justify-center pointer-events-none" id="ocrSelectionBox">
+<span class="text-xs bg-[#08BDE0] text-black font-bold px-2 py-0.5 rounded shadow">Screen OCR Active Region</span>
+</div>
+</div>
+<!-- Center Stage Content -->
+<div class="my-auto text-center py-10 px-4">
+<div class="inline-block p-4 rounded-2xl bg-white/5 border border-white/10 mb-4">
+<span class="material-symbols-outlined text-4xl text-[#FFAD45]">co_present</span>
+</div>
+<h4 class="text-white text-lg font-bold">Distributed Architecture Sync 2024</h4>
+<p class="text-xs text-white/50 max-w-sm mx-auto mt-1">Speaker: Dr. Julian Aris, Staff Systems Architect</p>
+</div>
+<!-- Stream Controls Bar -->
+<div class="flex items-center justify-center gap-3">
+<span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white text-xs material-symbols-outlined">mic</span>
+<span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white text-xs material-symbols-outlined">videocam</span>
+<span class="w-8 h-8 rounded-full bg-red-500/80 flex items-center justify-center text-white text-xs material-symbols-outlined">call_end</span>
+</div>
+</div>
+<!-- Right: Simulated MeetMind Extension Side-Panel -->
+<div class="md:col-span-5 lg:col-span-4 bg-white p-5 flex flex-col justify-between border-t md:border-t-0">
+<div>
+<!-- Extension Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#08BFAE]"></span>
+<span class="text-xs font-black uppercase tracking-wider text-on-surface">MeetMind Assistant</span>
+</div>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#08BFAE]/10 text-[#08BFAE]" id="extensionStatusBadge">Ready</span>
+</div>
+<!-- Dynamic Step Content -->
+<div class="mt-4 space-y-3" id="stepDynamicContent">
+          <div class="bg-surface-container p-3 rounded-xl border border-outline-variant/60">
+            <span class="text-[11px] font-bold text-on-surface/60 uppercase">Extension Opened</span>
+            <p class="text-xs text-on-surface font-medium mt-1">MeetMind attached cleanly to the active browser tab without joining as a third-party bot.</p>
+          </div>
+          <button class="w-full bg-[#F52D68] text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-sm">fiber_manual_record</span> Start Tab Audio Recording
+          </button>
+        </div>
+</div>
+<!-- Extension Footer Action -->
+<div class="pt-4 border-t border-outline-variant mt-4 flex items-center justify-between">
+<span class="text-[11px] font-bold text-on-surface/50">Chrome Extension v2.4</span>
+<div class="flex gap-2">
+<button class="text-xs font-bold px-3 py-1 rounded-full bg-surface-container hover:bg-surface-container-highest border border-outline-variant/80 text-on-surface transition-colors">
+                    Dock Tab
+                  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION: USE CASES (#use-cases) -->
+<section class="py-24 px-6 lg:px-12 max-w-7xl mx-auto border-t border-outline-variant/60" id="use-cases">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">
+          Versatile Scenarios
+        </div>
+<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-4">
+          Built for every way you learn and work.
+        </h2>
+<p class="text-base sm:text-lg text-on-surface/70">
+          From fast-paced standups to 3-hour university lectures, MeetMind catches what you miss.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Case 1 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-[#FFAD45] transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#FFAD45]/10 text-[#FFAD45]">Education</span>
+<span class="material-symbols-outlined text-[#FFAD45]">school</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Online Lectures &amp; Studying</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Record university seminars, pull code blocks right off the professor's shared screen, and generate study flashcard summaries automatically.
+          </p>
+</div>
+<!-- Case 2 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-[#FF604F] transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#FF604F]/10 text-[#FF604F]">Workplace</span>
+<span class="material-symbols-outlined text-[#FF604F]">groups</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Remote Team Meetings &amp; Standups</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Never debate "who owns that Jira ticket" again. MeetMind extracts sprint action items and owner assignments in seconds.
+          </p>
+</div>
+<!-- Case 3 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-[#F52D68] transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#F52D68]/10 text-[#F52D68]">Technical</span>
+<span class="material-symbols-outlined text-[#F52D68]">code</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">YouTube Tutorials &amp; Technical Demos</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Grab terminal commands and configurations shown in video screencasts without pausing, screenshotting, or manual retyping.
+          </p>
+</div>
+<!-- Case 4 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-[#08BDE0] transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#08BDE0]/10 text-[#08BDE0]">Broadcasts</span>
+<span class="material-symbols-outlined text-[#08BDE0]">podcasts</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Livestreams &amp; Keynotes</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Follow tech company keynotes and webinars in other languages with instant synchronized multi-lingual transcript translation.
+          </p>
+</div>
+<!-- Case 5 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-[#08BFAE] transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#08BFAE]/10 text-[#08BFAE]">Deep Work</span>
+<span class="material-symbols-outlined text-[#08BFAE]">menu_book</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Research &amp; Technical Documentation</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Turn fragmented webinar discussions and academic webinars into searchable, cross-referenced Markdown knowledge repositories.
+          </p>
+</div>
+<!-- Case 6 -->
+<div class="bg-surface border border-outline-variant/80 rounded-2xl p-7 hover:border-on-surface transition-all">
+<div class="flex items-center justify-between mb-4">
+<span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-surface-container text-on-surface">Productivity</span>
+<span class="material-symbols-outlined text-on-surface">filter_none</span>
+</div>
+<h3 class="text-lg font-bold text-on-surface mb-2">Document &amp; Slide Reading</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed">
+            Extract copy-protected text from scanned PDF viewers, browser presentations, and locked remote client dashboards with one drag.
+          </p>
+</div>
+</div>
+</section>
+<!-- SECTION: PRICING (#pricing) -->
+<section class="py-24 px-6 lg:px-12 bg-surface-container-low border-t border-outline-variant/60" id="pricing">
+<div class="max-w-4xl mx-auto">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">
+            Transparent Pricing
+          </div>
+<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-4">
+            Truly free to use.
+          </h2>
+<p class="text-base sm:text-lg text-on-surface/70">
+            100% free browser extension. No hidden credit card requirements, no artificial paywalls on core recording and OCR features.
+          </p>
+</div>
+<!-- Free Plan Card -->
+<div class="bg-white border-2 border-outline-variant rounded-3xl p-8 sm:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.05)] relative overflow-hidden">
+<div class="absolute -top-1 -right-1 bg-gradient-to-r from-[#FFAD45] via-[#F52D68] to-[#08BFAE] text-white text-[11px] font-black uppercase tracking-wider px-6 py-2 rounded-bl-2xl">
+            Community Edition
+          </div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-outline-variant">
+<div>
+<h3 class="text-2xl font-black text-on-surface mb-1">MeetMind — Free</h3>
+<p class="text-sm text-on-surface/70">Complete audio transcription, Screen OCR, and local workspace.</p>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl sm:text-5xl font-black text-on-surface">₹0</span>
+<span class="text-sm font-bold text-on-surface/60 uppercase">/ Forever Free</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">Unlimited browser tab audio recording</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">High-accuracy Screen OCR text extraction</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">Instant AI session summaries &amp; notes</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">Interactive Ask AI context chat</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">Multi-language transcription (30+ languages)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#08BFAE] text-xl">check_circle</span>
+<span class="text-sm font-medium text-on-surface">Export to Markdown, PDF, and Clipboard</span>
+</div>
+</div>
+<div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+<a class="w-full sm:w-auto bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-[0_4px_20px_rgba(245,45,104,0.3)] hover:opacity-95 transition-all text-center" href="#download">
+              Get Started — Download Free
+            </a>
+<span class="text-xs text-on-surface/50 font-medium">No credit card or subscription required.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION: FAQ ACCORDION (#faq) -->
+<section class="py-24 px-6 lg:px-12 bg-surface-container-low border-t border-outline-variant/60" id="download">
+<div class="max-w-5xl mx-auto">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">Download</div>
+<h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-3">Get MeetMind for Chrome &amp; Brave</h2>
+<p class="text-base sm:text-lg text-on-surface/70">Free download. Runs locally on your Windows PC — your audio stays with you.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+<div class="bg-white border border-[#F52D68]/30 rounded-3xl p-8 shadow-[0_20px_50px_rgba(0,0,0,0.06)] flex flex-col">
+<span class="self-start text-[11px] font-bold uppercase tracking-wider text-[#F52D68] bg-[#F52D68]/10 px-3 py-1 rounded-full mb-4">Recommended</span>
+<h3 class="text-xl font-black text-on-surface mb-2">Full Package (Windows)</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6 flex-1">Extension + local server + Faster-Whisper sidecar + start script. Everything needed for transcription, OCR and AI chat. Needs Node.js, Python and Ollama.</p>
+<a class="bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] text-white font-bold text-sm px-6 py-3.5 rounded-full shadow-[0_4px_20px_rgba(245,45,104,0.3)] hover:opacity-95 transition-all text-center flex items-center justify-center gap-2" href="downloads/meetmind-full.zip" download>
+<span class="material-symbols-outlined text-lg">download</span> Download Full Package (.zip)</a>
+</div>
+<div class="bg-white border border-outline-variant/80 rounded-3xl p-8 shadow-xs flex flex-col">
+<span class="self-start text-[11px] font-bold uppercase tracking-wider text-[#08BDE0] bg-[#08BDE0]/10 px-3 py-1 rounded-full mb-4">Extension only</span>
+<h3 class="text-xl font-black text-on-surface mb-2">Browser Extension</h3>
+<p class="text-sm text-on-surface/70 leading-relaxed mb-6 flex-1">Only the built extension folder, ready for “Load unpacked”. Use this if the MeetMind server is already running on your machine.</p>
+<a class="bg-surface-container hover:bg-surface-container-highest text-on-surface font-bold text-sm px-6 py-3.5 rounded-full border border-outline-variant/80 transition-all text-center flex items-center justify-center gap-2" href="downloads/meetmind-extension.zip" download>
+<span class="material-symbols-outlined text-lg">extension</span> Download Extension (.zip)</a>
+</div>
+</div>
+<div class="bg-white border border-outline-variant/80 rounded-3xl p-8 sm:p-10">
+<h3 class="text-xl font-black text-on-surface mb-6">Install in 4 steps</h3>
+<ol class="space-y-5 text-sm text-on-surface/80 leading-relaxed">
+<li class="flex gap-4"><span class="w-8 h-8 rounded-full bg-[#FFAD45]/20 text-[#FF604F] font-black flex items-center justify-center shrink-0">1</span><span><b>Unzip</b> the downloaded file anywhere (e.g. Desktop).</span></li>
+<li class="flex gap-4"><span class="w-8 h-8 rounded-full bg-[#FF604F]/20 text-[#FF604F] font-black flex items-center justify-center shrink-0">2</span><span><b>Start the server</b> (full package): open a terminal in the <code class="bg-surface-container px-1.5 py-0.5 rounded">meetmind</code> folder and run <code class="bg-surface-container px-1.5 py-0.5 rounded">npm install</code>, <code class="bg-surface-container px-1.5 py-0.5 rounded">pip install -r server/requirements.txt</code>, then <code class="bg-surface-container px-1.5 py-0.5 rounded">python start.py</code>.</span></li>
+<li class="flex gap-4"><span class="w-8 h-8 rounded-full bg-[#F52D68]/15 text-[#F52D68] font-black flex items-center justify-center shrink-0">3</span><span>Open <code class="bg-surface-container px-1.5 py-0.5 rounded">chrome://extensions</code> or <code class="bg-surface-container px-1.5 py-0.5 rounded">brave://extensions</code> and turn on <b>Developer mode</b>.</span></li>
+<li class="flex gap-4"><span class="w-8 h-8 rounded-full bg-[#08BDE0]/20 text-[#08BDE0] font-black flex items-center justify-center shrink-0">4</span><span>Click <b>Load unpacked</b> and select the <code class="bg-surface-container px-1.5 py-0.5 rounded">dist</code> folder inside meetmind-source (full package) or the <code class="bg-surface-container px-1.5 py-0.5 rounded">meetmind-extension</code> folder (extension only). Pin MeetMind, open a tab and click the icon.</span></li>
+</ol>
+<p class="text-xs text-on-surface/50 mt-6">Chrome will show a “developer mode” notice because this build is installed manually, not from the Chrome Web Store.</p>
+</div>
+</div>
+</section>
+
+<section class="py-24 px-6 lg:px-12 max-w-4xl mx-auto border-t border-outline-variant/60" id="faq">
+<div class="text-center max-w-2xl mx-auto mb-16">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">
+          Answers
+        </div>
+<h2 class="text-3xl sm:text-4xl font-black text-on-surface tracking-tight mb-4">
+          Frequently Asked Questions
+        </h2>
+<p class="text-base text-on-surface/70">
+          Everything you need to know about the MeetMind browser extension.
+        </p>
+</div>
+<!-- Accordion Container -->
+<div class="space-y-3" id="faqAccordion">
+<!-- Item 1 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">What is MeetMind?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            MeetMind is an intelligent browser extension for Chrome and Brave. It enables users to record tab audio, generate live transcripts, run drag-to-select Screen OCR on videos or slides, and chat with an AI assistant grounded directly in the session's contents.
+          </div>
+</div>
+<!-- Item 2 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">How do I install the extension?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Download the MeetMind package from the Download section on this page, unzip it, then open chrome://extensions (or brave://extensions), turn on Developer mode, click “Load unpacked” and select the extension folder. Pin the MeetMind icon to your toolbar for 1-click access.
+          </div>
+</div>
+<!-- Item 3 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">How do I open the extension during a call or video?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            While on any tab (Google Meet, Zoom web, YouTube, Twitch, or university portals), simply click the MeetMind toolbar icon. A clean side panel opens docked adjacent to your video without breaking your layout.
+          </div>
+</div>
+<!-- Item 4 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">How does tab audio transcription work?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            MeetMind uses the browser's native tab capture audio stream API. Audio is processed with speech recognition pipelines to output synced timestamps and high-fidelity text in real time.
+          </div>
+</div>
+<!-- Item 5 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">How do I use Screen OCR?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Click the "OCR Snippet" button in the MeetMind panel, then drag a bounding box over any portion of the video or slide. MeetMind's computer vision model extracts the characters, code syntax, or tables into your clipboard immediately.
+          </div>
+</div>
+<!-- Item 6 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">Can I use MeetMind on YouTube and Twitch?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Yes. MeetMind works across all standard HTML5 audio and video elements, including YouTube tutorials, Twitch game streams, podcast players, and recorded webinars.
+          </div>
+</div>
+<!-- Item 7 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">Which browsers are supported?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Google Chrome, Brave Browser, Microsoft Edge, Opera, and any Chromium-based desktop browser supporting Manifest V3 extensions.
+          </div>
+</div>
+<!-- Item 8 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">Does MeetMind require microphone permissions?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Tab audio transcription only captures the tab's internal output. Microphone access is only requested if you explicitly choose to include your own local voice comments in the recorded transcript.
+          </div>
+</div>
+<!-- Item 9 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">Is MeetMind really free?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            Yes, MeetMind is completely free for everyday students, developers, and knowledge workers. There are no credit card prompts, trial expiration locks, or hidden subscription gates.
+          </div>
+</div>
+<!-- Item 10 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">Where are transcripts and recordings saved?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            All your captured transcripts and notes are stored locally in your browser's encrypted IndexedDB storage. You have full ownership and can export everything to Markdown or JSON anytime.
+          </div>
+</div>
+<!-- Item 11 -->
+<div class="border border-outline-variant/80 rounded-2xl bg-white overflow-hidden transition-all">
+<button class="w-full px-6 py-5 text-left font-bold text-on-surface flex items-center justify-between gap-4" onclick="toggleFaq(this)" type="button">
+<span class="">How do I troubleshoot audio capture or permissions?</span>
+<span class="material-symbols-outlined text-on-surface/50 transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-6 pb-5 text-sm text-on-surface/70 leading-relaxed border-t border-outline-variant/40 pt-4">
+            If a tab fails to capture audio, ensure the browser tab isn't muted in the browser title tab. In Brave, check "Brave Shields" to confirm extension audio capture is permitted. Refreshing the meeting tab re-initializes the stream in under 2 seconds.
+          </div>
+</div>
+</div>
+</section>
+<!-- SECTION: USER REVIEWS (#reviews) -->
+<section class="py-24 px-6 lg:px-12 bg-surface-container-low border-t border-outline-variant/60" id="reviews"><div class="max-w-7xl mx-auto"><div class="text-center max-w-2xl mx-auto mb-16"><div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-outline-variant/70 text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-4">Community Feedback</div><h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-on-surface tracking-tight mb-3">User Feedback</h2><p class="text-base sm:text-lg text-on-surface/70">Help shape the future of MeetMind with your thoughts and ideas.</p></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16"><div class="lg:col-span-7 bg-white border border-outline-variant/80 rounded-3xl p-8 sm:p-10 lg:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.06)] relative overflow-hidden"><div class="mb-8"><h3 class="text-2xl sm:text-3xl font-black text-on-surface mb-2 tracking-tight">We'd love to hear from you!</h3><p class="text-sm text-on-surface/70 leading-relaxed">Whether it's a bug report, a feature request, or just saying hello — your input directly shapes how we build MeetMind.</p></div><form class="space-y-5" id="userFeedbackForm" onsubmit="event.preventDefault(); const btn = document.getElementById('submitFeedbackBtn'); const msg = document.getElementById('feedbackSuccessAlert'); btn.disabled = true; btn.classList.add('opacity-80'); setTimeout(() =&gt; { msg.classList.remove('hidden'); btn.disabled = false; btn.classList.remove('opacity-80'); document.getElementById('feedbackContentArea').value = ''; document.getElementById('charCountSpan').textContent = '0 / 500 characters'; }, 600);"><div class="bg-surface-container/60 p-4 rounded-2xl border border-outline-variant/60"><label class="block text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-2">Rate Your Experience</label><div class="flex flex-wrap items-center gap-2"><div class="flex items-center gap-1" id="feedbackRatingStars"><button type="button" class="material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform" onclick="document.querySelectorAll('#feedbackRatingStars button').forEach((b, i) =&gt; { b.textContent = i &lt;= 0 ? 'star' : 'star_border'; b.className = i &lt;= 0 ? 'material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform' : 'material-symbols-outlined text-2xl text-on-surface/30 hover:scale-110 transition-transform'; }); document.getElementById('feedbackRatingLabel').textContent = '1.0 / 5.0 — Needs Work';">star</button><button type="button" class="material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform" onclick="document.querySelectorAll('#feedbackRatingStars button').forEach((b, i) =&gt; { b.textContent = i &lt;= 1 ? 'star' : 'star_border'; b.className = i &lt;= 1 ? 'material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform' : 'material-symbols-outlined text-2xl text-on-surface/30 hover:scale-110 transition-transform'; }); document.getElementById('feedbackRatingLabel').textContent = '2.0 / 5.0 — Fair';">star</button><button type="button" class="material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform" onclick="document.querySelectorAll('#feedbackRatingStars button').forEach((b, i) =&gt; { b.textContent = i &lt;= 2 ? 'star' : 'star_border'; b.className = i &lt;= 2 ? 'material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform' : 'material-symbols-outlined text-2xl text-on-surface/30 hover:scale-110 transition-transform'; }); document.getElementById('feedbackRatingLabel').textContent = '3.0 / 5.0 — Good';">star</button><button type="button" class="material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform" onclick="document.querySelectorAll('#feedbackRatingStars button').forEach((b, i) =&gt; { b.textContent = i &lt;= 3 ? 'star' : 'star_border'; b.className = i &lt;= 3 ? 'material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform' : 'material-symbols-outlined text-2xl text-on-surface/30 hover:scale-110 transition-transform'; }); document.getElementById('feedbackRatingLabel').textContent = '4.0 / 5.0 — Great!';">star</button><button type="button" class="material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform" onclick="document.querySelectorAll('#feedbackRatingStars button').forEach((b, i) =&gt; { b.textContent = 'star'; b.className = 'material-symbols-outlined text-2xl text-[#FFAD45] hover:scale-110 transition-transform'; }); document.getElementById('feedbackRatingLabel').textContent = '5.0 / 5.0 — Excellent!';">star</button></div><span class="text-xs font-bold text-on-surface/80 ml-2" id="feedbackRatingLabel">5.0 / 5.0 — Excellent!</span></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-1.5">Your Name</label><input type="text" required="" placeholder="Alex Morgan" class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm px-4 py-3 rounded-xl border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#08BDE0] transition-all"></div><div><label class="block text-xs font-bold uppercase tracking-wider text-on-surface/70 mb-1.5">Email / Role</label><input type="text" required="" placeholder="alex@example.com (or CS Student)" class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm px-4 py-3 rounded-xl border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#FFAD45] transition-all"></div></div><div><div class="flex items-center justify-between mb-1.5"><label class="text-xs font-bold uppercase tracking-wider text-on-surface/70">Feedback</label><span class="text-xs text-on-surface/50 font-mono" id="charCountSpan">0 / 500 characters</span></div><textarea id="feedbackContentArea" maxlength="500" required="" rows="4" oninput="document.getElementById('charCountSpan').textContent = this.value.length + ' / 500 characters';" placeholder="What do you think about MeetMind? Which feature helped you most?" class="w-full bg-surface-container text-on-surface placeholder:text-on-surface/40 text-sm p-4 rounded-xl border border-outline-variant/80 focus:outline-none focus:ring-2 focus:ring-[#FF604F] transition-all resize-none"></textarea></div><div id="feedbackSuccessAlert" class="hidden text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 p-4 rounded-xl font-medium flex items-center gap-2"><span class="material-symbols-outlined text-base text-[#08BFAE]">check_circle</span>Thank you! Your feedback has been received and shared directly with the MeetMind product team.</div><button type="submit" id="submitFeedbackBtn" class="w-full bg-gradient-to-r from-[#FFAD45] via-[#FF604F] to-[#08BDE0] text-white font-bold text-sm py-4 px-6 rounded-xl shadow-[0_4px_20px_rgba(245,45,104,0.3)] hover:opacity-95 hover:scale-[1.01] transition-all flex items-center justify-center gap-2"><span class="material-symbols-outlined text-lg">send</span>Submit Feedback</button></form></div><div class="lg:col-span-5 flex flex-col items-center justify-center p-6 lg:p-8 relative"><style>@keyframes float3D { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(1deg); } } @keyframes floatAlt { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-8px) scale(1.05); } } .animate-float-main { animation: float3D 6s ease-in-out infinite; } .animate-float-badge1 { animation: floatAlt 4.5s ease-in-out infinite; } .animate-float-badge2 { animation: floatAlt 5.2s ease-in-out infinite 0.8s; } .animate-float-badge3 { animation: floatAlt 4.8s ease-in-out infinite 1.4s; }</style><div class="relative w-full max-w-[380px] h-[400px] flex items-center justify-center"><div class="absolute inset-0 flex items-center justify-center pointer-events-none"><svg class="w-full h-full opacity-60" viewBox="0 0 400 400" fill="none"><path d="M20 220 C 100 120, 300 280, 380 180" stroke="#FFAD45" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.5"></path><path d="M30 250 C 120 180, 280 240, 370 140" stroke="#FF604F" stroke-width="3" stroke-linecap="round" opacity="0.6"></path><path d="M40 180 C 140 280, 260 110, 360 210" stroke="#08BDE0" stroke-width="4" stroke-linecap="round" opacity="0.4"></path><path d="M60 200 C 160 140, 240 260, 340 160" stroke="#08BFAE" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4" opacity="0.5"></path></svg></div><div class="relative z-10 animate-float-main"><div class="w-64 h-44 bg-white rounded-2xl shadow-[0_25px_50px_rgba(0,0,0,0.12)] border border-outline-variant/80 relative flex flex-col justify-end p-5 overflow-hidden"><div class="absolute -top-1 left-0 right-0 h-28 bg-gradient-to-b from-[#F8F9FA] to-white border-b border-outline-variant/60 [clip-path:polygon(0_0,100%_0,50%_78%)] shadow-xs"></div><div class="absolute -bottom-1 left-0 right-0 h-24 bg-surface-container/70 border-t border-outline-variant/50 [clip-path:polygon(0_100%,100%_100%,50%_15%)]"></div><div class="absolute top-16 left-1/2 -translate-x-1/2 z-20 w-11 h-11 rounded-full bg-white border border-outline-variant/80 shadow-md flex items-center justify-center"><div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path d="M4 12V15M8 9V17M12 6V19M16 10V16M20 12V14" stroke="url(#fb_logo_grad)" stroke-linecap="round" stroke-width="2.5"></path><defs><linearGradient id="fb_logo_grad" x1="4" y1="6" x2="20" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#FFAD45"></stop><stop offset="0.3" stop-color="#FF604F"></stop><stop offset="0.6" stop-color="#F52D68"></stop><stop offset="0.8" stop-color="#08BDE0"></stop><stop offset="1" stop-color="#08BFAE"></stop></linearGradient></defs></svg></div></div><div class="relative z-10 flex items-center justify-between text-[11px] font-bold text-on-surface/60"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#08BFAE]"></span> MeetMind Team</span><span class="font-mono">#voice-in</span></div></div></div><div class="absolute -top-2 right-4 z-20 animate-float-badge1 bg-white/95 backdrop-blur-md border border-[#08BDE0]/30 shadow-lg rounded-2xl p-3 flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl bg-[#08BDE0]/15 flex items-center justify-center text-[#08BDE0]"><span class="material-symbols-outlined text-lg">chat</span></div><div class="flex items-end gap-1 h-4 pr-1"><span class="w-1 bg-[#08BDE0] rounded-full h-3 animate-pulse"></span><span class="w-1 bg-[#08BFAE] rounded-full h-4 animate-pulse"></span><span class="w-1 bg-[#08BDE0] rounded-full h-2 animate-pulse"></span><span class="w-1 bg-[#08BFAE] rounded-full h-3.5 animate-pulse"></span></div></div><div class="absolute bottom-8 left-2 z-20 animate-float-badge2 bg-white/95 backdrop-blur-md border border-[#FF604F]/30 shadow-lg rounded-2xl p-3 flex items-center gap-2"><div class="w-8 h-8 rounded-xl bg-[#FF604F]/15 flex items-center justify-center text-[#FF604F]"><span class="material-symbols-outlined text-lg">favorite</span></div><span class="text-xs font-black text-on-surface">Loved by Users</span></div><div class="absolute top-12 left-2 z-20 animate-float-badge3 bg-white/95 backdrop-blur-md border border-[#FFAD45]/30 shadow-lg rounded-2xl p-2.5 flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-[#FFAD45]/15 flex items-center justify-center text-[#FFAD45]"><span class="material-symbols-outlined text-base">lightbulb</span></div><span class="text-[11px] font-bold text-on-surface">Feature Request</span></div></div></div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-6"><div class="bg-white border border-outline-variant/80 rounded-2xl p-6 shadow-xs flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-[#FFAD45]/10 border border-[#FFAD45]/20 flex items-center justify-center text-[#FFAD45] shrink-0"><span class="material-symbols-outlined text-xl">forum</span></div><div><h4 class="text-sm font-bold text-on-surface mb-1">Share Your Thoughts</h4><p class="text-xs text-on-surface/70 leading-relaxed">Real human feedback read directly by our extension engineers without bot filters.</p></div></div><div class="bg-white border border-outline-variant/80 rounded-2xl p-6 shadow-xs flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-[#FF604F]/10 border border-[#FF604F]/20 flex items-center justify-center text-[#FF604F] shrink-0"><span class="material-symbols-outlined text-xl">trending_up</span></div><div><h4 class="text-sm font-bold text-on-surface mb-1">Help Us Grow</h4><p class="text-xs text-on-surface/70 leading-relaxed">Guide which meeting platforms and browser integrations get prioritized next.</p></div></div><div class="bg-white border border-outline-variant/80 rounded-2xl p-6 shadow-xs flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-[#08BFAE]/10 border border-[#08BFAE]/20 flex items-center justify-center text-[#08BFAE] shrink-0"><span class="material-symbols-outlined text-xl">handshake</span></div><div><h4 class="text-sm font-bold text-on-surface mb-1">Build a Better MeetMind</h4><p class="text-xs text-on-surface/70 leading-relaxed">Transparent community-driven roadmap with regular weekly release improvements.</p></div></div></div></div></section>
+<!-- BOTTOM CTA BANNER -->
+<section class="py-20 px-6 lg:px-12 border-t border-outline-variant/60 bg-white">
+<div class="max-w-5xl mx-auto rounded-3xl bg-surface-container border border-outline-variant/80 p-8 sm:p-14 text-center relative overflow-hidden">
+<div class="relative z-10 max-w-2xl mx-auto">
+<h2 class="text-3xl sm:text-4xl font-black text-on-surface mb-4 tracking-tight">
+            Ready for a clearer mind in your next session?
+          </h2>
+<p class="text-base text-on-surface/70 mb-8 leading-relaxed">
+            Install the free Chrome &amp; Brave extension in under 30 seconds and start capturing transcriptions immediately.
+          </p>
+<div class="flex flex-wrap items-center justify-center gap-4">
+<a class="bg-gradient-to-r from-[#FFAD45] via-[#FF604F] via-[#F52D68] via-[#08BDE0] to-[#08BFAE] text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-[0_4px_20px_rgba(245,45,104,0.3)] hover:opacity-95 transition-all" href="downloads/meetmind-full.zip" download>
+              Download MeetMind — Free
+            </a>
+<a class="text-sm font-bold text-on-surface hover:text-[#F52D68] px-5 py-3 rounded-full border border-outline-variant/80 hover:bg-white transition-all" href="#how-it-works">
+              Watch Demo
+            </a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- COMPREHENSIVE MINIMAL FOOTER -->
+<footer class="w-full bg-[#FFFFFF] border-t border-outline-variant/80 py-16">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-outline-variant/60">
+<!-- Footer Brand -->
+<div class="md:col-span-5">
+<a class="text-2xl font-headline font-bold text-on-surface flex items-center gap-2 mb-3" href="#hero">
+<span class="flex items-center tracking-tight font-black">
+<span class="text-[#FFAD45]">M</span><span class="text-[#FF604F]">e</span><span class="text-[#F52D68]">e</span><span class="text-[#08BDE0]">t</span><span class="text-[#08BFAE]">M</span><span class="text-[#08090B]">ind</span>
+</span>
+</a>
+<p class="text-sm text-on-surface/70 max-w-sm leading-relaxed mb-6">
+            Your ideas. Your conversations. Understood. The privacy-first browser extension for audio transcription, screen OCR, and contextual session synthesis.
+          </p>
+<div class="flex items-center gap-3">
+<span class="text-xs font-bold text-on-surface/50">Status:</span>
+<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#08BFAE]">
+<span class="w-2 h-2 rounded-full bg-[#08BFAE]"></span> All Systems Operational
+            </span>
+</div>
+</div>
+<!-- Links Column 1: Product -->
+<div class="md:col-span-3">
+<h4 class="text-xs font-black uppercase tracking-wider text-on-surface mb-4">Product</h4>
+<ul class="space-y-2.5 text-sm text-on-surface/70">
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#features">Features</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#how-it-works">How It Works</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#use-cases">Use Cases</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#pricing">Pricing &amp; Free Tier</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#faq">FAQ</a></li>
+</ul>
+</div>
+<!-- Links Column 2: Legal & Developers -->
+<div class="md:col-span-4">
+<h4 class="text-xs font-black uppercase tracking-wider text-on-surface mb-4">Integrations &amp; Trust</h4>
+<ul class="space-y-2.5 text-sm text-on-surface/70">
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="downloads/meetmind-extension.zip" download>Download Extension (.zip)</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#download">Install Guide (Chrome &amp; Brave)</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#">Privacy Policy</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#">Terms of Service</a></li>
+<li class=""><a class="hover:text-[#F52D68] transition-colors" href="#">GitHub Repository &amp; Docs</a></li>
+</ul>
+</div>
+</div>
+<!-- Footer Bottom -->
+<div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-on-surface/60 text-xs">
+<span class="">© 2024 MeetMind. All rights reserved. Zero purple, pure productivity.</span>
+<div class="flex gap-6">
+<a class="hover:text-[#F52D68] transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-[#F52D68] transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-[#F52D68] transition-colors" href="#">Contact &amp; Support</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- FEATURE DETAIL MODAL -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4" id="featureModal">
+<div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-outline-variant shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
+<button class="absolute top-5 right-5 text-on-surface/50 hover:text-on-surface p-1 rounded-full hover:bg-surface-container" onclick="closeFeatureModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+<div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-2xl font-bold" id="featureModalIcon"></div>
+<h3 class="text-xl font-black text-on-surface mb-2" id="featureModalTitle"></h3>
+<p class="text-sm text-on-surface/70 mb-6 leading-relaxed" id="featureModalDesc"></p>
+<div class="bg-surface-container rounded-xl p-4 mb-6 border border-outline-variant/60">
+<h4 class="text-xs font-bold uppercase tracking-wider text-on-surface mb-2">How It Works in Extension</h4>
+<ul class="text-xs text-on-surface/80 space-y-2 list-disc list-inside" id="featureModalList"></ul>
+</div>
+<div class="flex justify-end gap-3">
+<button class="text-xs font-bold px-5 py-2.5 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-highest" onclick="closeFeatureModal()">
+          Close
+        </button>
+<button class="text-xs font-bold px-5 py-2.5 rounded-full bg-on-surface text-white hover:bg-black" onclick="closeFeatureModal(); scrollToAuth('signup');">
+          Try in Chrome Free
+        </button>
+</div>
+</div>
+</div>
+<!-- INTERACTIVE JAVASCRIPT LOGIC -->
+<script>
+    // 1. Continuous Waveform Canvas Animation
+    (function initWaveformCanvas() {
+      const canvas = document.getElementById('waveformCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let animationFrameId;
+      let width, height;
+      let step = 0;
+
+      function resize() {
+        width = canvas.width = canvas.parentElement.offsetWidth;
+        height = canvas.height = canvas.parentElement.offsetHeight;
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Wave configurations
+        const waves = [
+          { color: 'rgba(255, 173, 69, 0.45)', speed: 0.015, freq: 0.003, amp: 40, offset: 0 },
+          { color: 'rgba(255, 96, 79, 0.45)', speed: 0.018, freq: 0.004, amp: 48, offset: 2 },
+          { color: 'rgba(245, 45, 104, 0.4)', speed: 0.022, freq: 0.0035, amp: 55, offset: 4 },
+          { color: 'rgba(8, 189, 224, 0.35)', speed: 0.012, freq: 0.0028, amp: 42, offset: 6 },
+          { color: 'rgba(8, 191, 174, 0.35)', speed: 0.016, freq: 0.0032, amp: 38, offset: 8 }
+        ];
+
+        waves.forEach(w => {
+          ctx.beginPath();
+          ctx.strokeStyle = w.color;
+          ctx.lineWidth = 2.5;
+
+          for (let x = 0; x < width; x += 3) {
+            // Harmonic multi-frequency flowing wave
+            const y = height * 0.55 +
+              Math.sin(x * w.freq + step * w.speed + w.offset) * w.amp +
+              Math.cos(x * 0.0015 - step * 0.01) * 20;
+
+            if (x === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+          ctx.stroke();
+        });
+
+        step += 1;
+        animationFrameId = requestAnimationFrame(draw);
+      }
+
+      draw();
+    })();
+
+    // 2. Auth State & Switcher Logic
+    let currentAuthMode = 'login'; // 'login' | 'signup' | 'forgot'
+
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      const title = document.getElementById('authTitle');
+      const subtitle = document.getElementById('authSubtitle');
+      const badge = document.getElementById('authCardBadge');
+      const submitText = document.getElementById('authSubmitText');
+      const nameField = document.getElementById('nameFieldGroup');
+      const passField = document.getElementById('passwordFieldGroup');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabSignup = document.getElementById('tabSignupBtn');
+      const footer = document.getElementById('authToggleFooter');
+      const feedback = document.getElementById('authFeedback');
+
+      feedback.className = "hidden text-xs py-2 px-3 rounded-lg font-medium";
+
+      if (mode === 'login') {
+        title.textContent = 'Log in to MeetMind';
+        subtitle.textContent = 'Enter your details to access your workspace.';
+        badge.textContent = 'Secure Login';
+        submitText.textContent = 'Log In';
+        nameField.classList.add('hidden');
+        passField.classList.remove('hidden');
+
+        tabLogin.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all bg-white text-on-surface shadow-xs';
+        tabSignup.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all text-on-surface/60 hover:text-on-surface';
+
+        footer.innerHTML = `Don't have an account? <button type="button" onclick="switchAuthTab('signup')" class="font-bold text-[#F52D68] hover:underline ml-1">Sign up</button>`;
+      } else if (mode === 'signup') {
+        title.textContent = 'Create your account';
+        subtitle.textContent = 'Start using MeetMind free on your browser.';
+        badge.textContent = 'Free Account';
+        submitText.textContent = 'Create Free Account';
+        nameField.classList.remove('hidden');
+        passField.classList.remove('hidden');
+
+        tabSignup.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all bg-white text-on-surface shadow-xs';
+        tabLogin.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all text-on-surface/60 hover:text-on-surface';
+
+        footer.innerHTML = `Already have an account? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-[#F52D68] hover:underline ml-1">Log in</button>`;
+      } else if (mode === 'forgot') {
+        title.textContent = 'Reset Password';
+        subtitle.textContent = "We'll send a recovery link to your inbox.";
+        badge.textContent = 'Account Recovery';
+        submitText.textContent = 'Send Reset Link';
+        nameField.classList.add('hidden');
+        passField.classList.add('hidden');
+
+        tabLogin.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all text-on-surface/60 hover:text-on-surface';
+        tabSignup.className = 'flex-1 py-1.5 text-xs font-bold rounded-full transition-all text-on-surface/60 hover:text-on-surface';
+
+        footer.innerHTML = `Remembered your credentials? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-[#F52D68] hover:underline ml-1">Back to log in</button>`;
+      }
+    }
+
+    function scrollToAuth(mode) {
+      switchAuthTab(mode);
+      const target = document.getElementById('authCardContainer');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // subtle highlight animation
+        target.firstElementChild.classList.add('ring-2', 'ring-[#F52D68]');
+        setTimeout(() => {
+          target.firstElementChild.classList.remove('ring-2', 'ring-[#F52D68]');
+        }, 1500);
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const submitText = document.getElementById('authSubmitText');
+      const spinner = document.getElementById('authSubmitSpinner');
+      const feedback = document.getElementById('authFeedback');
+
+      // Realistic loading state
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+      spinner.classList.remove('hidden');
+
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+        spinner.classList.add('hidden');
+
+        feedback.classList.remove('hidden');
+        if (currentAuthMode === 'login') {
+          feedback.className = "text-xs py-2 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200";
+          feedback.textContent = `Welcome back (${email})! Opening your MeetMind extension workspace...`;
+        } else if (currentAuthMode === 'signup') {
+          feedback.className = "text-xs py-2 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200";
+          feedback.textContent = `Account created successfully! Extension ready for sync.`;
+        } else {
+          feedback.className = "text-xs py-2 px-3 rounded-xl bg-[#08BDE0]/10 text-[#08BDE0] border border-[#08BDE0]/30";
+          feedback.textContent = `Password reset instructions sent to ${email}.`;
+        }
+      }, 900);
+    }
+
+    function mockGoogleAuth() {
+      const feedback = document.getElementById('authFeedback');
+      feedback.classList.remove('hidden');
+      feedback.className = "text-xs py-2 px-3 rounded-xl bg-[#08BDE0]/10 text-on-surface border border-[#08BDE0]/30";
+      feedback.textContent = "Google Authentication initialized. Redirecting to account selector...";
+      setTimeout(() => {
+        feedback.className = "text-xs py-2 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200";
+        feedback.textContent = "Authenticated with Google Workspace. Welcome to MeetMind!";
+      }, 1000);
+    }
+
+    // 3. Workflow Step Interactive Mockup Logic
+    const workflowStepsData = {
+      1: {
+        url: "meet.google.com/qrx-mnzk-opt",
+        badge: "Ready",
+        badgeColor: "bg-[#08BFAE]/10 text-[#08BFAE]",
+        showOcr: false,
+        html: `
+          <div class="bg-surface-container p-3 rounded-xl border border-outline-variant/60">
+            <span class="text-[11px] font-bold text-on-surface/60 uppercase">Extension Opened</span>
+            <p class="text-xs text-on-surface font-medium mt-1">MeetMind attached cleanly to the active browser tab without joining as a third-party bot.</p>
+          </div>
+          <button class="w-full bg-[#F52D68] text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-sm">fiber_manual_record</span> Start Tab Audio Recording
+          </button>
+        `
+      },
+      2: {
+        url: "meet.google.com/qrx-mnzk-opt",
+        badge: "Capturing",
+        badgeColor: "bg-[#FF604F]/10 text-[#FF604F]",
+        showOcr: true,
+        html: `
+          <div class="bg-surface-container p-3 rounded-xl border border-outline-variant/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-[#FF604F] uppercase">Tab Audio + OCR</span>
+              <span class="text-[10px] text-on-surface/50 font-mono">00:04:18</span>
+            </div>
+            <p class="text-xs text-on-surface">Screen OCR bounding box selected over current presentation slide.</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-dashed border-[#08BDE0] bg-[#08BDE0]/5 text-[11px] font-mono text-on-surface/80">
+            OCR: "class EventBroker { emit(event) {...} }"
+          </div>
+        `
+      },
+      3: {
+        url: "meet.google.com/qrx-mnzk-opt",
+        badge: "Live Sync",
+        badgeColor: "bg-[#08BFAE]/10 text-[#08BFAE]",
+        showOcr: false,
+        html: `
+          <div class="space-y-2">
+            <div class="p-2 bg-surface-container rounded-lg border border-outline-variant/50">
+              <span class="text-[10px] font-bold text-on-surface/50 font-mono">14:02</span>
+              <p class="text-xs text-on-surface">"Let's move the caching layer to Redis to prevent write locks."</p>
+            </div>
+            <div class="p-2 bg-surface-container rounded-lg border border-outline-variant/50">
+              <span class="text-[10px] font-bold text-on-surface/50 font-mono">14:05</span>
+              <p class="text-xs text-on-surface">"Agreed. Alex will prepare the migration benchmark."</p>
+            </div>
+          </div>
+        `
+      },
+      4: {
+        url: "meet.google.com/qrx-mnzk-opt",
+        badge: "Ready to Export",
+        badgeColor: "bg-[#08BDE0]/10 text-[#08BDE0]",
+        showOcr: false,
+        html: `
+          <div class="bg-surface-container p-3 rounded-xl border border-outline-variant/60 mb-2">
+            <span class="text-[10px] font-bold uppercase text-[#F52D68]">AI Summary Generated</span>
+            <ul class="text-[11px] text-on-surface/80 list-disc list-inside mt-1 space-y-1">
+              <li>Redis caching approved for write bottleneck</li>
+              <li>Migration benchmark assigned to Alex</li>
+            </ul>
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 bg-on-surface text-white text-xs font-bold py-2 rounded-lg">Copy Markdown</button>
+            <button class="flex-1 bg-surface-container text-on-surface border border-outline-variant/80 text-xs font-bold py-2 rounded-lg">Export Notes</button>
+          </div>
+        `
+      }
+    };
+
+    function setWorkflowStep(stepNum) {
+      // update tab buttons
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`stepTab-${i}`);
+        if (!tab) continue;
+        if (i === stepNum) {
+          tab.className = 'workflow-tab text-left p-4 rounded-xl border border-[#F52D68] bg-white shadow-xs transition-all';
+          tab.children[0].className = 'text-xs font-bold text-[#F52D68] block mb-1';
+        } else {
+          tab.className = 'workflow-tab text-left p-4 rounded-xl border border-outline-variant/80 bg-surface-container hover:bg-white transition-all';
+          tab.children[0].className = 'text-xs font-bold text-on-surface/50 block mb-1';
+        }
+      }
+
+      // update dynamic view
+      const data = workflowStepsData[stepNum];
+      document.getElementById('mockUrl').textContent = data.url;
+      const statusBadge = document.getElementById('extensionStatusBadge');
+      statusBadge.textContent = data.badge;
+      statusBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${data.badgeColor}`;
+
+      const ocrBox = document.getElementById('ocrSelectionBox');
+      if (data.showOcr) {
+        ocrBox.classList.remove('hidden');
+      } else {
+        ocrBox.classList.add('hidden');
+      }
+
+      document.getElementById('stepDynamicContent').innerHTML = data.html;
+    }
+
+    // Init first step
+    setWorkflowStep(1);
+
+    // 4. Feature Modal Drawer Data & Controls
+    const featureData = {
+      audio: {
+        title: "Audio Recording & Live Transcription",
+        color: "bg-[#FFAD45]/15 text-[#FFAD45]",
+        icon: "graphic_eq",
+        desc: "High-accuracy live speech recognition running synchronized with your tab audio without uploading your raw recordings to unverified bots.",
+        bullets: [
+          "Captures internal tab audio streams directly with zero acoustic feedback.",
+          "Synchronizes timestamps with 100ms precision for easy video replay.",
+          "Separates multiple speaker statements with clean punctuation."
+        ]
+      },
+      ocr: {
+        title: "Screen OCR & Text Extraction",
+        color: "bg-[#FF604F]/15 text-[#FF604F]",
+        icon: "crop_free",
+        desc: "A built-in computer vision canvas allowing you to click, drag, and capture text from slides, demos, and protected web apps.",
+        bullets: [
+          "Extracts indented code, mathematical formulas, and table columns accurately.",
+          "Direct 1-click 'Copy to Clipboard' or insert directly into session notes.",
+          "Bypasses restrictions on protected canvases or remote desktop streams."
+        ]
+      },
+      summary: {
+        title: "AI Summaries & Key Takeaways",
+        color: "bg-[#F52D68]/15 text-[#F52D68]",
+        icon: "auto_awesome",
+        desc: "Convert overwhelming 90-minute recordings into clear action items, high-level executive summaries, and structured notes.",
+        bullets: [
+          "Identifies deadlines, task owners, and decision criteria automatically.",
+          "Offers selectable formats: Bulleted Highlights, Action Items, or Full Synthesis.",
+          "Export directly into Notion, Obsidian, GitHub, or Markdown documents."
+        ]
+      },
+      chat: {
+        title: "Ask AI Context Assistant",
+        color: "bg-[#08BDE0]/15 text-[#08BDE0]",
+        icon: "chat_bubble",
+        desc: "Chat directly with your session in real time. Ask for clarification on anything the speaker just said.",
+        bullets: [
+          "Direct context grounding prevents hallucinations.",
+          "Instant answers: 'What was the reason given for changing the database schema?'",
+          "Generates quiz questions or code snippets derived straight from the talk."
+        ]
+      },
+      translate: {
+        title: "Multi-Language Translation",
+        color: "bg-[#08BFAE]/15 text-[#08BFAE]",
+        icon: "translate",
+        desc: "Real-time bilingual support across 30+ languages for international conferences, lectures, and global teams.",
+        bullets: [
+          "Parallel bilingual subtitles viewable side-by-side.",
+          "Preserves industry terms and programming language tokens.",
+          "Supports Spanish, Japanese, German, Hindi, French, Mandarin, and more."
+        ]
+      },
+      history: {
+        title: "Session History & Note Organizer",
+        color: "bg-surface-container text-on-surface",
+        icon: "history_edu",
+        desc: "A private local knowledge vault containing your entire library of captured meetings and educational lectures.",
+        bullets: [
+          "Full-text search by keyword, speaker, or date in under 50ms.",
+          "Encrypted local storage directly inside your browser profile.",
+          "Zero third-party telemetry or cloud lock-in."
+        ]
+      }
+    };
+
+    function openFeatureModal(key) {
+      const item = featureData[key];
+      if (!item) return;
+
+      const modal = document.getElementById('featureModal');
+      const iconEl = document.getElementById('featureModalIcon');
+      const titleEl = document.getElementById('featureModalTitle');
+      const descEl = document.getElementById('featureModalDesc');
+      const listEl = document.getElementById('featureModalList');
+
+      iconEl.className = `w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${item.color}`;
+      iconEl.innerHTML = `<span class="material-symbols-outlined text-2xl">${item.icon}</span>`;
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+      listEl.innerHTML = item.bullets.map(b => `<li>${b}</li>`).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeFeatureModal() {
+      document.getElementById('featureModal').classList.add('hidden');
+    }
+
+    // 5. Accordion Expand/Collapse Logic
+    function toggleFaq(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const isOpen = !content.classList.contains('hidden');
+
+      // Close other accordions for clean single-view
+      document.querySelectorAll('.faq-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('#faqAccordion .material-symbols-outlined').forEach(i => i.classList.remove('rotate-180'));
+
+      if (!isOpen) {
+        content.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      }
+    }
+
+    // 6. User Reviews Interactive Form & Dynamic Insertion
+    let selectedRating = 5;
+
+    function setRating(rating) {
+      selectedRating = rating;
+      const stars = document.querySelectorAll('#starRatingContainer .star-btn');
+      stars.forEach((star, index) => {
+        if (index < rating) {
+          star.classList.add('text-[#FFAD45]');
+          star.classList.remove('text-outline');
+        } else {
+          star.classList.remove('text-[#FFAD45]');
+          star.classList.add('text-outline');
+        }
+      });
+      document.getElementById('ratingDisplayLabel').textContent = `${rating}.0 / 5.0`;
+    }
+
+    function handleReviewSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('reviewerName').value.trim();
+      const role = document.getElementById('reviewerRole').value.trim();
+      const text = document.getElementById('reviewerText').value.trim();
+      const successMsg = document.getElementById('reviewSuccessMessage');
+      const container = document.getElementById('reviewsContainer');
+
+      if (!name || !text) return;
+
+      // Generate Initials
+      const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || "MM";
+
+      // Build stars HTML
+      let starsHtml = '';
+      for (let i = 0; i < 5; i++) {
+        starsHtml += `<span class="material-symbols-outlined text-sm ${i < selectedRating ? 'text-[#FFAD45]' : 'text-outline'}">star</span>`;
+      }
+
+      // Create new review card
+      const newCard = document.createElement('div');
+      newCard.className = "bg-white border-2 border-[#08BFAE]/40 rounded-2xl p-6 shadow-xs animate-in fade-in slide-in-from-top-4 duration-300";
+      newCard.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#08BFAE]/20 text-[#08BFAE] font-bold flex items-center justify-center text-xs">
+              ${initials}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-on-surface">${name}</h4>
+                <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.2 rounded-full">Verified</span>
+              </div>
+              <span class="text-xs text-on-surface/60">${role || 'Verified User'}</span>
+            </div>
+          </div>
+          <div class="flex text-[#FFAD45]">
+            ${starsHtml}
+          </div>
+        </div>
+        <p class="text-sm text-on-surface/80 leading-relaxed">
+          "${text}"
+        </p>
+      `;
+
+      // Prepend to list
+      container.prepend(newCard);
+
+      // Show message and reset
+      successMsg.classList.remove('hidden');
+      document.getElementById('reviewerName').value = '';
+      document.getElementById('reviewerRole').value = '';
+      document.getElementById('reviewerText').value = '';
+
+      setTimeout(() => {
+        successMsg.classList.add('hidden');
+      }, 4000);
+    }
+  </script>
+
+
+</body></html>
