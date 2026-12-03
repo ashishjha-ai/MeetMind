@@ -107,4 +107,4 @@ See [the audit report](docs/AUDIT_REPORT.md). Live NVIDIA access, physical-devic
 
 ## Version and license
 
-The uploaded source currently declares `0.3.0` in both `package.json` and `public/manifest.json`; update them together for a future release. No open-source license has been provided, so the repository should not be assumed to permit unrestricted reuse or redistribution.
+The uploaded project is packaged as version `0.4.0`; `package.json`, `package-lock.json`, and `public/manifest.json` are aligned to that version in the supplied source bundle. No open-source license has been provided, so the repository should not be assumed to permit unrestricted reuse or redistribution.
