@@ -1,0 +1,29 @@
+# JavaScript dependencies and build output
+node_modules/
+dist/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+server/.env
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Logs and editor/OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test and coverage output
+coverage/
+.nyc_output/
