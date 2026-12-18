@@ -15,7 +15,7 @@
 
 ## Overview
 
-MeetMind is a Manifest V3 Chrome side-panel extension supported by a local Node.js API and a Python sidecar. It is designed to help users capture meeting information and work with it using AI.
+MeetMind is a Manifest V3 Chrome extension — a floating frosted-glass panel over your meeting (side panel as fallback) — supported by a local Node.js API and a Python sidecar. Everything runs on your own computer. It is designed to help users capture meeting information and work with it using AI.
 
 ### Features
 
@@ -24,8 +24,16 @@ MeetMind is a Manifest V3 Chrome side-panel extension supported by a local Node.
 - **On-screen text extraction:** Use OCR to extract text from supported page/video content and selected screen regions through Tesseract.
 - **AI assistant:** Ask questions about a transcript, extracted text, or the current page.
 - **Meeting outputs:** Generate summaries, action items, notes, video notes, and learning materials such as flashcards and quizzes.
-- **Translation:** Translate transcript segments while keeping translated text separate from the original transcript.
-- **Task board:** Review and manage action items before saving them to the local browser profile.
+- **Translation:** Pick a language in the translation bar above the transcript; new segments then translate automatically (Auto). Hindi comes back in Devanagari script (हिन्दी); Hinglish is the separate Roman-script mode. Translated text stays separate from the original transcript.
+- **Task board:** Review and manage action items before saving them to the local browser profile. Tick tasks done, copy the list in one click.
+- **Meeting history:** Give a meeting a title and save it on this computer; reopen or delete past meetings any time. Stopping a recording auto-saves it.
+- **Ask past meetings (RAG):** In Ask AI, switch to **All past meetings** and ask things like "Pichli meeting me budget kitna decide hua tha?" MeetMind searches every saved meeting on your computer (BM25 keyword ranking — English, Hinglish and Hindi/Devanagari all work, no extra downloads), sends only the matching lines to the AI, and answers with citations: meeting title, date, timestamp and the exact quoted line. Click a citation to open that meeting at that line. If the answer is not in your saved meetings, it says so instead of guessing.
+- **Bookmarks:** Press ⭐ Mark (or Alt+B) during a meeting, or star any transcript line; jump back to that moment in one click.
+- **Transcript search:** Find any word in the original or translated text, with highlights and next/previous jump.
+- **One-click report:** Export the whole meeting — summary, bookmarks, action items, transcript — as Markdown, or as a print-ready page for PDF.
+- **Auto-summary:** Optional toggle: when recording stops, the summary writes itself.
+- **Follow-up email:** AI drafts a ready-to-send email with decisions and action items (never invents owners or deadlines).
+- **Keyboard shortcuts:** Alt+R start/stop · Alt+B bookmark · Alt+F search · Alt+H history.
 - **AI provider options:** Use NVIDIA NIM with your own API key or optionally use a local Ollama model.
 
 > Feature availability depends on the operating system, browser permissions, installed OCR/audio dependencies, and the selected AI provider. Windows WASAPI computer-audio capture is Windows-specific.
@@ -34,7 +42,7 @@ MeetMind is a Manifest V3 Chrome side-panel extension supported by a local Node.
 
 ```mermaid
 flowchart TD
-    A[Chrome / Chromium] --> B[MeetMind MV3 Side Panel\nReact + TypeScript]
+    A[Chrome / Brave] --> B[MeetMind floating glass overlay\nReact + TypeScript, side panel fallback]
     B -->|Local API: 127.0.0.1:8787| C[Node.js API\nAI provider + request validation]
     C -->|Audio / OCR tasks: 127.0.0.1:8788| D[Python Sidecar\nFaster-Whisper + Tesseract]
     C --> E[NVIDIA NIM\nBring your own API key]
@@ -43,6 +51,42 @@ flowchart TD
 ```
 
 The default local setup runs both backend services on loopback addresses on your own computer. The Node API listens on `127.0.0.1:8787`; the Python sidecar listens on `127.0.0.1:8788`.
+
+## How MeetMind works (the simple version)
+
+Think of MeetMind as three small programs on your own computer that talk to each other:
+
+```text
+  You press Start in the floating glass panel (extension, React)
+        |
+        |  1. Extension captures tab / computer / mic audio in small chunks
+        v
+  Node server (127.0.0.1:8787)  ---- 2. sends audio ---->  Python sidecar (127.0.0.1:8788)
+        |                                                        Faster-Whisper turns
+        |                                                        speech into text, Tesseract
+        |  3. text comes back with timestamps                    reads screen text (OCR)
+        v
+  Panel shows the live transcript. Summary / tasks / translation / Ask AI
+  go through the Node server to Ollama (local) or NVIDIA (your own key).
+  Meetings, tasks and settings are saved in the browser on this computer only.
+```
+
+Why three parts? Chrome extensions cannot run Python or heavy AI models, so the
+extension only captures and displays. The Node server is the safe middle layer: it
+checks every request, keeps API keys off web pages, and talks to the AI provider.
+The Python sidecar does the heavy local work (speech-to-text and OCR).
+
+### Folder guide
+
+| Folder | What lives there |
+|---|---|
+| `src/sidepanel/` | The glass UI: main panel (`App.tsx`) and components (Chat, Tools, History, Settings, GlassSelect) |
+| `src/overlay/` | Injects the floating frosted panel over the page (drag, resize, minimize) |
+| `src/services/` | Small, single-job helpers: recording, AI calls, translation, storage, tasks, meetings (history/bookmarks/export), rag (past-meeting search + citations) |
+| `server/src/` | Node API: request checks, AI providers (Ollama/NVIDIA), prompts |
+| `server/*.py` | Python sidecar: Faster-Whisper transcription, Tesseract OCR, Windows computer-audio |
+| `tests/` + `server/tests/` | Automated tests for the UI, services, server and sidecar |
+| `start.py` | One command that starts both backend services |
 
 ## Local installation
 
@@ -153,7 +197,12 @@ Health checks:
 3. Select **Load unpacked**.
 4. Choose the project's `dist/` folder (not the repository root).
 5. Pin MeetMind to the browser toolbar for convenient access.
-6. Open a meeting or media tab, click the MeetMind toolbar icon, and grant the browser permissions requested for the capture mode you choose.
+6. Open a meeting or media tab and click the MeetMind toolbar icon. A floating glass panel opens **on top of the page** (blurred, translucent) instead of taking a side strip of the screen:
+   - Drag its top bar to move it anywhere.
+   - Drag the bottom-right corner to resize it (double-click the top bar for wide/normal).
+   - Press **–** to minimize it to a small MeetMind pill; click the pill (or the toolbar icon) to bring it back.
+   - Press **⧉** to use the classic side panel instead. On pages where Chrome blocks overlays (for example `chrome://` pages), the side panel opens automatically.
+7. Grant the browser permissions requested for the capture mode you choose. Recording only starts when you press **Start recording**.
 
 After rebuilding the extension, return to the extensions page and click the **Reload** icon on the MeetMind card.
 
@@ -164,6 +213,8 @@ With Node dependencies installed:
 ```powershell
 npm test
 ```
+
+(`npm test` builds the extension first, because some tests check the built `dist/` output.)
 
 With the Python virtual environment activated:
 
@@ -178,7 +229,7 @@ The Python suite may require the project dependencies installed from `server/req
 ```text
 MeetMind/
 ├── docs/
-│   └── AUDIT_REPORT.md
+│   └── ARCHITECTURE.md
 ├── public/
 │   ├── icons/
 │   ├── manifest.json
@@ -196,7 +247,8 @@ MeetMind/
 │   ├── sidepanel/            # React UI and components
 │   └── types/
 ├── tests/                   # TypeScript/React tests
-├── website/                 # Project landing page and download bundles
+├── website/                 # Landing page + downloadable extension (host this folder anywhere static)
+├── START-MEETMIND.bat       # Windows one-click backend starter (double-click)
 ├── start.py                 # Starts both local backend services
 ├── sidepanel.html
 ├── package.json
@@ -213,15 +265,42 @@ MeetMind/
 
 ## Known limitations
 
-The accompanying [audit report](docs/AUDIT_REPORT.md) records implementation observations and tests. Real NVIDIA account access, live browser capture, Tesseract OCR, and Windows WASAPI behaviour were not all verified in the audit environment. Speaker diarization, subtitle overlay, and dubbing are not implemented. Task data is stored in the local browser profile.
+Real NVIDIA account access, live browser capture, Tesseract OCR, and Windows WASAPI behaviour should be verified on the target computer. Speaker diarization, subtitle overlay, and dubbing are not implemented. Meetings and tasks are stored in the local browser profile.
 
 ## Website
 
-The static project website is in [`website/`](website/). Open `website/index.html` in a browser to preview it locally. Its download links use the bundled files in `website/downloads/`.
+The landing page is in [`website/`](website/). Open `website/index.html` in a browser, or host the whole `website/` folder on any free static host (GitHub Pages, Netlify, Vercel). The Download button serves the real extension from `website/downloads/meetmind-extension-v0.7.0.zip`.
 
-## Version note
+## Version history
 
-This repository is prepared as version `0.4.0`; `package.json`, `package-lock.json`, and `public/manifest.json` declare the same version.
+This repository is prepared as version `0.7.0`; `package.json`, `package-lock.json`, and `public/manifest.json` declare the same version.
+
+Recent versions, each with its headline change:
+
+- **v0.5.2 — bug fixes from real testing.** Fixed the transcription crash (`metadata_errors`, caused by PyAV 19 breaking faster-whisper — `av` is now pinned below 19), tab audio going silent while recording (the audio output now starts inside the Start click, so you keep hearing the meeting), the plain white native dropdowns (replaced everywhere by MeetMind's own frosted-glass menus), and Hindi translation coming out as Roman Hinglish (Hindi mode now retries until the output is Devanagari, and warns instead of showing the wrong script).
+- **v0.6.0 — meeting history and reports.** Meeting title and session history (save, reopen, delete; auto-save on stop), bookmarks (⭐ Mark button, Alt+B, star any line), transcript search with highlights, Markdown and print-ready HTML report export, auto-summary toggle, follow-up email draft, keyboard shortcuts, and the rebuilt frosted-glass website in `website/` with the extension and backend downloads attached, plus `START-MEETMIND.bat`, a one-click Windows backend starter.
+- **v0.7.0 — ask your past meetings (current).** Ask AI gained an **All past meetings** mode: ask across every saved meeting in English, Hinglish or Hindi (for example, "Pichli meeting me budget kitna decide hua tha?") and get an answer with citation cards — meeting title, date, timestamp and the exact line — that open the saved meeting at that line when clicked. Search runs locally on your computer (BM25 keyword ranking with a Hindi/Hinglish bridge dictionary); only the lines matching your question are sent to the AI. If the answer is not in your saved meetings, MeetMind says so instead of guessing.
+
+## Roadmap — one new feature per version, up to v11
+
+Every version below adds one headline feature. Anything marked **Planned** is not built yet; this list is the direction, not a promise of dates.
+
+| Version | Headline feature | Status |
+| --- | --- | --- |
+| v0.7.0 | Ask past meetings — question answering over saved meeting history, with citations | Done (current) |
+| v0.8.0 | Live captions overlay — film-style subtitles over the call, with Hindi captions for English speech | Planned |
+| v0.9.0 | AI copilot — live suggestions during the meeting (missed questions, unclear decisions, follow-ups) | Planned |
+| v1.0.0 | Cloud version — zero-setup hosted backend and AI, so downloading the extension is enough | Planned |
+| v2.0.0 | Speaker diarization — who said what, with named speakers in the transcript | Planned |
+| v3.0.0 | Multi-meeting analytics — talk ratio, recurring topics and decision trends across meetings | Planned |
+| v4.0.0 | Calendar integration — upcoming meetings detected, notes ready before the call starts | Planned |
+| v5.0.0 | Team workspace — shared meetings, shared action items, comments for a whole team | Planned |
+| v6.0.0 | Mobile companion app — record in-person meetings on the phone, synced with the panel | Planned |
+| v7.0.0 | Voice commands — "MeetMind, bookmark this" without touching the keyboard | Planned |
+| v8.0.0 | Integrations — send summaries and tasks to Slack, Notion and Google Docs in one click | Planned |
+| v9.0.0 | Custom AI models — bring your own key or model for transcription and summaries | Planned |
+| v10.0.0 | Enterprise security — SSO, audit logs and admin controls for companies | Planned |
+| v11.0.0 | AI meeting agent — MeetMind attends a meeting on its own and reports back with summary, decisions and action items | Planned |
 
 ## License
 

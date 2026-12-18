@@ -44,7 +44,7 @@ describe('POST /api/transcribe', () => {
   it('503 with a how-to-fix message when the sidecar is down', async () => {
     sidecar(() => { throw new TypeError('ECONNREFUSED'); });
     const r = await real(base + '/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: new Uint8Array([1, 2]) });
-    expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/sidecar\.py/);
+    expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/python start.py/);
   });
   it('answers the CORS preflight the extension sends for audio uploads', async () => {
     const r = await real(base + '/api/transcribe', { method: 'OPTIONS' });
@@ -79,7 +79,7 @@ describe('/api/loopback/* proxy (Computer Audio)', () => {
   it('503 with a how-to-fix message when the sidecar is down', async () => {
     sidecar(() => { throw new TypeError('ECONNREFUSED'); });
     const r = await real(base + '/api/loopback/status');
-    expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/python server\/sidecar\.py/);
+    expect(r.status).toBe(503); expect((await r.json()).error).toMatch(/python start\.py/);
   });
 });
 

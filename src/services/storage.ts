@@ -7,14 +7,17 @@ export const DEFAULT_BACKEND = (import.meta.env.VITE_BACKEND_URL as string) || '
 
 export async function loadSegments(): Promise<Segment[]> {
   const r = await chrome.storage.local.get(KEY_SEG);
-  return (r[KEY_SEG] as Segment[]) ?? [];
+  const v = r[KEY_SEG];
+  // Tolerate old/corrupted storage instead of crashing the panel on open.
+  return Array.isArray(v) ? v.filter((x): x is Segment => !!x && typeof x.id === 'string' && typeof x.text === 'string' && typeof x.startMs === 'number') : [];
 }
 export async function saveSegments(s: Segment[]) { await chrome.storage.local.set({ [KEY_SEG]: s }); }
 export async function getBackendUrl(): Promise<string> {
   const r = await chrome.storage.local.get(KEY_URL);
-  return (r[KEY_URL] as string) || DEFAULT_BACKEND;
+  const v = typeof r[KEY_URL] === 'string' ? r[KEY_URL].replace(/\/+$/, '') : '';
+  // The NVIDIA key is sent to this address, so it must stay on this computer.
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v) ? v : DEFAULT_BACKEND.replace(/\/+$/, '');
 }
-export async function setBackendUrl(u: string) { await chrome.storage.local.set({ [KEY_URL]: u }); }
 
 export async function loadSource(): Promise<AudioSource> {
   const v = (await chrome.storage.local.get(KEY_SRC))[KEY_SRC];
@@ -38,5 +41,8 @@ export const transcriptToText = (segs: Segment[]) => segs.map((s) => `[${fmtTime
 /** Translations are stored separately from the transcript: { [target language]: { [segment id]: translated text } }. Originals are never touched. */
 const KEY_TR = 'mm_translations';
 export type TranslationMap = Record<string, Record<string, string>>;
-export async function loadTranslations(): Promise<TranslationMap> { return ((await chrome.storage.local.get(KEY_TR))[KEY_TR] as TranslationMap) ?? {}; }
+export async function loadTranslations(): Promise<TranslationMap> {
+  const v = (await chrome.storage.local.get(KEY_TR))[KEY_TR];
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as TranslationMap) : {};
+}
 export async function saveTranslations(t: TranslationMap) { await chrome.storage.local.set({ [KEY_TR]: t }); }

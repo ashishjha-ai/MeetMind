@@ -108,9 +108,9 @@ describe('origin / DNS-rebinding protection', () => {
 describe('POST /api/translate', () => {
   const post = (body: unknown) => real(base + '/api/translate', { method: 'POST', headers: nv, body: JSON.stringify(body) });
   it('returns ids in order, keeps UTF-8, reports ids the model skipped', async () => {
-    upstreamMock(() => completion('<s id="s2">¿Cómo estás?</s>\n<s id="s1">नमस्ते</s>'));
+    upstreamMock(() => completion('<s id="s2">आप कैसे हैं?</s>\n<s id="s1">नमस्ते</s>'));
     const j = await (await post({ segments: [{ id: 's1', text: 'Hello' }, { id: 's2', text: 'How are you?' }, { id: 's3', text: 'Bye' }], targetLang: 'Hindi' })).json();
-    expect(j.translations).toEqual([{ id: 's1', text: 'नमस्ते' }, { id: 's2', text: '¿Cómo estás?' }]); expect(j.missing).toEqual(['s3']); expect(j.truncated).toBe(false);
+    expect(j.translations).toEqual([{ id: 's1', text: 'नमस्ते' }, { id: 's2', text: 'आप कैसे हैं?' }]); expect(j.missing).toEqual(['s3']); expect(j.truncated).toBe(false);
     expect(JSON.parse(upstream[0].init.body).messages[0].content).toContain('Hindi');
   });
   it('a truncated model reply is flagged, never silently shortened', async () => {
@@ -155,5 +155,67 @@ describe('POST /api/ai/run', () => {
   it('learn returns validated flashcards and quiz', async () => {
     upstreamMock(() => completion('{"notes":["n"],"flashcards":[{"q":"a","a":"b"}],"quiz":[{"q":"q","options":["1","2","3","4"],"answer":2}]}'));
     const j = await (await run({ task: 'learn', text: 'x' })).json(); expect(j.quiz[0].answer).toBe(2);
+  });
+});
+
+describe('chat input validation (regression: bad types used to 500)', () => {
+  it('null message / numeric context -> 400, empty question -> 400', async () => {
+    const post = (body: unknown) => real(base + '/api/chat', { method: 'POST', headers: nv, body: JSON.stringify(body) });
+    expect((await post({ messages: [null], context: 123 })).status).toBe(400);
+    expect((await post({ messages: [{ role: 'user', content: 42 }] })).status).toBe(400);
+    expect((await post({ messages: [{ role: 'user', content: '   ' }] })).status).toBe(400);
+  });
+});
+
+describe('Hindi translation script guard: Urdu + Roman Hinglish (mocked provider)', () => {
+  const post = (body: unknown) => real(base + '/api/translate', { method: 'POST', headers: nv, body: JSON.stringify(body) });
+  it('Urdu-script answer triggers one strict retry and returns Devanagari Hindi', async () => {
+    let calls = 0;
+    upstreamMock(() => completion(++calls === 1
+      ? '<s id="a">ہم اسے کل ختم کریں گے۔</s>'
+      : '<s id="a">हम इसे कल खत्म करेंगे।</s>'));
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish it tomorrow.' }], targetLang: 'Hindi', sourceLang: 'English' })).json();
+    expect(calls).toBe(2);
+    expect(j.translations).toEqual([{ id: 'a', text: 'हम इसे कल खत्म करेंगे।' }]);
+    expect(j.missing).toEqual([]);
+  });
+  it('still Urdu after retry: segment is missing with a clear warning, Urdu is never returned', async () => {
+    upstreamMock(() => completion('<s id="a">ہم اسے کل ختم کریں گے۔</s>'));
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish it tomorrow.' }], targetLang: 'Hindi' })).json();
+    expect(j.translations).toEqual([]);
+    expect(j.missing).toEqual(['a']);
+    expect(j.warning).toMatch(/Urdu or Roman \(Hinglish\) script instead of Hindi/);
+  });
+  it('Roman Hinglish answer in Hindi mode triggers one strict retry and returns Devanagari', async () => {
+    let calls = 0;
+    upstreamMock(() => completion(++calls === 1
+      ? '<s id="a">Hum ise kal khatam karenge.</s>'
+      : '<s id="a">हम इसे कल खत्म करेंगे।</s>'));
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish it tomorrow.' }], targetLang: 'Hindi', sourceLang: 'English' })).json();
+    expect(calls).toBe(2);
+    expect(j.translations).toEqual([{ id: 'a', text: 'हम इसे कल खत्म करेंगे।' }]);
+    expect(j.missing).toEqual([]);
+  });
+  it('still Roman after retry: segment missing with clear warning, Hinglish never shown as Hindi', async () => {
+    upstreamMock(() => completion('<s id="a">Hum ise kal khatam karenge.</s>'));
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish it tomorrow.' }], targetLang: 'Hindi' })).json();
+    expect(j.translations).toEqual([]);
+    expect(j.missing).toEqual(['a']);
+    expect(j.warning).toMatch(/Roman \(Hinglish\) script instead of Hindi/);
+  });
+  it('Hinglish mode: Roman output passes with no retry', async () => {
+    let calls = 0;
+    upstreamMock(() => { calls++; return completion('<s id="a">Hum ise kal khatam karenge.</s>'); });
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish it tomorrow.' }], targetLang: 'Hinglish (Roman script)' })).json();
+    expect(calls).toBe(1);
+    expect(j.translations).toEqual([{ id: 'a', text: 'Hum ise kal khatam karenge.' }]);
+    expect(j.warning).toBeUndefined();
+  });
+  it('Devanagari with a technical term passes with no retry', async () => {
+    let calls = 0;
+    upstreamMock(() => { calls++; return completion('<s id="a">हम meeting कल खत्म करेंगे।</s>'); });
+    const j = await (await post({ segments: [{ id: 'a', text: 'We will finish the meeting tomorrow.' }], targetLang: 'Hindi' })).json();
+    expect(calls).toBe(1);
+    expect(j.translations).toEqual([{ id: 'a', text: 'हम meeting कल खत्म करेंगे।' }]);
   });
 });

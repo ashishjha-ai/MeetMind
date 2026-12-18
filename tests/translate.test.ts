@@ -3,7 +3,7 @@ import { chunkSegments, translateSegments, MAX_BATCH_SEGMENTS } from '../src/ser
 import { AiError } from '../src/services/ai';
 
 const segs = (n: number, text = 'line') => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, startMs: i * 5000, text: `${text} ${i}` }));
-const echo = (suffix = ' (hi)') => vi.fn(async (b: { id: string; text: string }[]) => ({ translations: b.map((x) => ({ id: x.id, text: x.text + suffix })), missing: [] as string[], truncated: false }));
+const echo = (suffix = ' (hi)') => vi.fn(async (b: { id: string; text: string }[], _target?: string) => ({ translations: b.map((x) => ({ id: x.id, text: x.text + suffix })), missing: [] as string[], truncated: false }));
 
 describe('chunkSegments', () => {
   it('keeps order and respects segment and character limits', () => {
@@ -62,5 +62,21 @@ describe('translateSegments', () => {
   it('empty transcript → nothing translated, no provider call', async () => {
     const batch = echo(); const r = await translateSegments([], 'French', { batch });
     expect(r).toMatchObject({ translations: {}, failed: [], cancelled: false }); expect(batch).not.toHaveBeenCalled();
+  });
+});
+
+describe('Hindi translation through the client pipeline (mocked provider)', () => {
+  it('strips [en]/[OCR] markers before sending and stores Devanagari by segment id', async () => {
+    const seen: string[] = [];
+    const batch = async (b: { id: string; text: string }[]) => {
+      seen.push(...b.map((x) => x.text));
+      return { translations: b.map((x) => ({ id: x.id, text: 'हिन्दी: ' + x.text })), missing: [] as string[], truncated: false };
+    };
+    const r = await translateSegments(
+      [{ id: 'a', startMs: 0, text: 'We will finish tomorrow [en]' }, { id: 'b', startMs: 8000, text: '[OCR] Agenda for today' }],
+      'Hindi', { batch });
+    expect(seen).toEqual(['We will finish tomorrow', 'Agenda for today']);
+    expect(r.translations.a).toContain('हिन्दी');
+    expect(r.failed).toEqual([]);
   });
 });

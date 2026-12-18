@@ -1,5 +1,11 @@
 # MeetMind sidecar (Python 3.10+). Install:  pip install -r server/requirements.txt
-faster-whisper>=1.0         # speech-to-text (decodes WebM itself via bundled PyAV)
+# IMPORTANT (v0.5.2): faster-whisper 1.2.1 calls av.open(..., metadata_errors=...),
+# and PyAV 19 removed that argument, so av MUST stay below 19 or every transcription
+# fails with: TypeError: open() got an unexpected keyword argument 'metadata_errors'
+# av 18 needs Python 3.11+, so Python 3.10 gets the av 17 line (also works).
+faster-whisper>=1.2,<2      # speech-to-text (decodes WebM itself via bundled PyAV)
+av>=18,<19; python_version >= "3.11"
+av>=17.1,<18; python_version < "3.11"
 numpy>=1.24
 pytesseract>=0.3.10         # OCR (also needs the Tesseract program; set TESSERACT_CMD or add it to PATH)
 Pillow>=10.0

@@ -5,9 +5,9 @@ MeetMind is composed of a browser extension and two local backend services.
 ```mermaid
 flowchart TB
     subgraph Browser[Chrome / Chromium]
-      UI[MeetMind Side Panel\nReact + TypeScript]
+      UI[MeetMind floating glass overlay + side panel\nReact + TypeScript]
       Capture[Browser APIs\nTab capture, optional microphone, page text]
-      Store[chrome.storage.local\nSettings and task data]
+      Store[chrome.storage.local\nMeetings, tasks, settings]
       Capture --> UI
       UI <--> Store
     end
@@ -29,7 +29,7 @@ flowchart TB
 
 | Component | Responsibility |
 |---|---|
-| Chrome side panel | Meeting controls, transcript display, AI chat, learning tools, translation and task review. |
+| Floating overlay + side panel | Meeting controls, live transcript, bookmarks, search, history, AI chat, learning tools, translation, task review and report export. |
 | Extension services | Browser tab capture, optional microphone capture, page-text access, settings and local persistence. |
 | Node.js API | Validates extension requests, streams AI responses, routes requests to the selected provider, and proxies sidecar endpoints. |
 | Python sidecar | Hosts audio transcription and OCR endpoints. |

@@ -182,5 +182,57 @@ class SidecarHTTP(unittest.TestCase):
         self.assertIn("2026", j["text"])
 
 
+    # ---- security / input validation (regressions)
+    def test_web_page_origin_cannot_call_sidecar(self):
+        # A normal website must not be able to trigger screen OCR / capture.
+        st, _ = call(self.base, "POST", "/ocr", {"lang": "eng"},
+                     {"Content-Type": "application/json", "Origin": "https://evil.example"})
+        self.assertEqual(st, 403)
+        st, _ = call(self.base, "GET", "/health", None, {"Origin": "https://evil.example"})
+        self.assertEqual(st, 403)
+
+    def test_extension_origin_is_allowed(self):
+        st, j = call(self.base, "GET", "/health", None, {"Origin": "chrome-extension://abc"})
+        self.assertEqual(st, 200)
+        self.assertIn("whisperInstalled", j)
+
+    def test_ocr_invalid_json_is_400_not_a_screen_grab(self):
+        st, j = call(self.base, "POST", "/ocr", b"not json", {"Content-Type": "application/json"})
+        self.assertEqual(st, 400)
+        self.assertIn("JSON", j["error"])
+
+    def test_ocr_bad_language_is_400(self):
+        st, _ = call(self.base, "POST", "/ocr", {"image": "data:image/png;base64,AAAA", "lang": "eng; rm"})
+        self.assertEqual(st, 400)
+
+    def test_transcribe_bad_language_is_400(self):
+        st, _ = call(self.base, "POST", "/transcribe?language=xx!!", b"\x1a\x45\xdf\xa3" + b"\0" * 8,
+                     {"Content-Type": "audio/webm"})
+        self.assertEqual(st, 400)
+
+    def test_events_bad_since_is_400(self):
+        st, _ = call(self.base, "GET", "/loopback/events?since=abc")
+        self.assertEqual(st, 400)
+
+
+class AvVersionGuard(unittest.TestCase):
+    """Regression: PyAV 19 removed metadata_errors, breaking faster-whisper 1.2.1."""
+
+    def test_av_19_is_flagged_with_fix_command(self):
+        msg = sidecar.av_version_problem("19.1.0")
+        self.assertIsNotNone(msg)
+        self.assertIn("pip install -r server/requirements.txt", msg)
+
+    def test_av_18_and_17_are_fine(self):
+        self.assertIsNone(sidecar.av_version_problem("18.1.1"))
+        self.assertIsNone(sidecar.av_version_problem("17.1.0"))
+        self.assertIsNone(sidecar.av_version_problem("unknown"))
+
+    def test_requirements_pin_av_below_19(self):
+        req = open(os.path.join(os.path.dirname(__file__), "..", "requirements.txt"), encoding="utf-8").read()
+        self.assertIn("av>=18,<19", req)
+        self.assertIn("av>=17.1,<18", req)
+
+
 if __name__ == "__main__":
     unittest.main()

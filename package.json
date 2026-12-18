@@ -1,6 +1,6 @@
 {
   "name": "meetmind",
-  "version": "0.4.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,8 @@
     "server": "tsx server/src/index.ts",
     "test": "vitest run",
     "test:py": "python -m unittest discover -s server/tests -p \"test_*.py\"",
-    "sidecar": "python server/sidecar.py"
+    "sidecar": "python server/sidecar.py",
+    "pretest": "npm run build"
   },
   "dependencies": {
     "react": "^18.3.1",

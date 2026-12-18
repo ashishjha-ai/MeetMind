@@ -31,7 +31,7 @@ const SYSTEM = `You are MeetMind AI, an assistant inside a meeting-recording bro
 Answer clearly and concisely. If the user attached a transcript, page text or other context, ground your answer in it and say so when the context does not contain the answer. Never invent names, deadlines, decisions or quotes. If no context is attached, answer from general knowledge. Reply in the language the user writes in (Hinglish if they write Hinglish).`;
 export const MAX_CONTEXT = 24000;
 export function buildMessages(messages: { role: string; content: string }[], context?: string | null): ChatMessage[] {
-  const sys = context ? `${SYSTEM}\n\n--- USER-ATTACHED CONTEXT (may be truncated) ---\n${context.slice(-MAX_CONTEXT)}\n--- END CONTEXT ---` : SYSTEM;
-  const hist = messages.filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-20) as ChatMessage[];
+  const sys = typeof context === 'string' && context ? `${SYSTEM}\n\n--- USER-ATTACHED CONTEXT (may be truncated) ---\n${context.slice(-MAX_CONTEXT)}\n--- END CONTEXT ---` : SYSTEM;
+  const hist = (Array.isArray(messages) ? messages : []).filter((m) => !!m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-20) as ChatMessage[];
   return [{ role: 'system', content: sys }, ...hist];
 }

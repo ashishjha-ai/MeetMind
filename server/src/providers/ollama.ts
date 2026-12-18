@@ -12,19 +12,26 @@ export class OllamaProvider implements AiProvider {
     if (!res.ok) { const t = await res.json().catch(() => ({})) as { error?: string }; throw t.error ? new ProviderError(res.status === 404 ? 'model_unavailable' : 'upstream', `Ollama: ${t.error}`, res.status) : fromHttp('ollama', res.status); }
     return res;
   }
-  private opts(o: CallOptions) { return { temperature: o.temperature ?? 0.4, num_predict: Math.min(o.maxTokens ?? 1024, 4096) }; }
+  private opts(o: CallOptions) { return { temperature: o.temperature ?? 0.4, num_predict: Math.min(o.maxTokens ?? 1024, 4096), num_ctx: 8192 }; }
   async *stream(messages: ChatMessage[], o: CallOptions = {}) {
     const res = await this.call({ model: this.model, stream: true, messages, options: this.opts(o) }, { timeoutMs: 120_000, ...o });
     const dec = new TextDecoder(); let buf = ''; let any = false;
+    const take = (l: string): string => {
+      if (!l.trim()) return '';
+      try {
+        const j = JSON.parse(l) as { message?: { content?: string }; error?: string };
+        if (j.error) throw new ProviderError('upstream', `Ollama: ${j.error}`, 502);
+        return j.message?.content ?? '';
+      } catch (e) { if (e instanceof ProviderError) throw e; return ''; } // partial line
+    };
     try {
       for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
         buf += dec.decode(chunk, { stream: true });
         const lines = buf.split('\n'); buf = lines.pop() ?? '';
-        for (const l of lines) {
-          if (!l.trim()) continue;
-          try { const t = (JSON.parse(l) as { message?: { content?: string } }).message?.content; if (t) { any = true; yield t; } } catch { /* partial line */ }
-        }
+        for (const l of lines) { const t = take(l); if (t) { any = true; yield t; } }
       }
+      buf += dec.decode();
+      const t = take(buf); if (t) { any = true; yield t; } // final line may have no trailing newline
     } catch (e) { if (e instanceof ProviderError) throw e; throw fromNetwork('ollama', e, !!o.signal?.aborted); }
     if (!any) throw new ProviderError('empty', 'The model returned an empty reply.');
   }
@@ -41,6 +48,7 @@ export class OllamaProvider implements AiProvider {
     let tags: Response;
     try { tags = await fetch(`${this.base}/api/tags`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(4000)]) : AbortSignal.timeout(4000) }); }
     catch (e) { throw fromNetwork('ollama', e, !!signal?.aborted); }
+    if (!tags.ok) throw fromHttp('ollama', tags.status);
     const j = await tags.json().catch(() => ({})) as { models?: { name?: string }[] };
     const names = (j.models ?? []).map((m) => m.name);
     if (names.length && !names.some((n) => n === this.model || n === `${this.model}:latest`)) {

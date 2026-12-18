@@ -10,7 +10,7 @@ describe('manifest & build output', () => {
     expect(m.host_permissions).toEqual(['http://localhost:8787/*', 'http://127.0.0.1:8787/*']);
   });
   it('dist has every referenced file', () => {
-    const files = [m.background.service_worker, m.side_panel.default_path, ...Object.values(m.icons) as string[], 'meetmind-logo.png', 'manifest.json'];
+    const files = [m.background.service_worker, m.side_panel.default_path, ...Object.values(m.icons) as string[], 'meetmind-logo.png', 'manifest.json', 'overlay.js'];
     for (const f of files) expect(existsSync('dist/' + f), f).toBe(true);
   });
   it('built manifest equals the source manifest (source and build are consistent)', () => {
@@ -21,6 +21,12 @@ describe('manifest & build output', () => {
     const refs = [...html.matchAll(/(?:src|href)="\.?\/?([^"]+)"/g)].map((x) => x[1]);
     expect(refs.length).toBeGreaterThan(0);
     for (const f of refs) expect(existsSync('dist/' + f), f).toBe(true);
+  });
+  it('overlay bundle is a shadow-DOM floating panel with drag/resize/minimize and backdrop blur', () => {
+    const js = readFileSync('dist/overlay.js', 'utf8');
+    expect(js).toContain('attachShadow'); expect(js).toContain('backdrop-filter');
+    expect(js).toContain('meetmind-overlay-host');
+    expect(m.web_accessible_resources[0].resources).toContain('sidepanel.html');
   });
   it('built bundle contains the tab-capture and loopback code and no automatic microphone fallback', () => {
     const js = readFileSync('dist/sidepanel.js', 'utf8');

@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         sidepanel: resolve(__dirname, 'sidepanel.html'),
         'service-worker': resolve(__dirname, 'src/background/service-worker.ts'),
+        overlay: resolve(__dirname, 'src/overlay/overlay.ts'),
       },
       output: { entryFileNames: '[name].js', chunkFileNames: 'chunks/[name].js', assetFileNames: 'assets/[name][extname]' },
     },

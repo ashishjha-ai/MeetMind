@@ -21,6 +21,7 @@ export default function Settings({ open, onClose, onChange }: Props) {
     const next = { ...s!, nvidiaKey: s!.nvidiaKey.trim(), nvidiaModel: s!.nvidiaModel.trim() || NVIDIA_DEFAULT_MODEL, ollamaModel: s!.ollamaModel.trim() || OLLAMA_DEFAULT_MODEL };
     if (next.provider === 'nvidia' && !next.nvidiaKey) { setStatus({ kind: 'err', text: 'Enter your NVIDIA API key first (it starts with nvapi-).' }); return null; }
     if (next.nvidiaKey && !keyLooksValid(next.nvidiaKey)) { setStatus({ kind: 'err', text: 'That does not look like an NVIDIA key (nvapi-…). Check for extra spaces or a partial copy.' }); return null; }
+    if (!/^[A-Za-z0-9._:/-]{1,120}$/.test(next.nvidiaModel) || !/^[A-Za-z0-9._:/-]{1,120}$/.test(next.ollamaModel)) { setStatus({ kind: 'err', text: 'Model name looks wrong. Use the exact model id, with no spaces (for example qwen2.5:3b).' }); return null; }
     await saveAiSettings(next); setS(next); onChange(next); return next;
   }
   async function onSave() { const n = await save(); if (n) setStatus({ kind: 'info', text: `Saved. Active: ${n.provider === 'nvidia' ? 'NVIDIA · ' + n.nvidiaModel : 'Ollama · ' + n.ollamaModel}. Press Test connection to verify.` }); }

@@ -26,11 +26,15 @@ class FakeMediaRecorder {
 }
 const ctxInstances: FakeAudioContext[] = [];
 class FakeAudioContext {
-  state = 'running'; closed = false; destination = { id: 'dest' }; connections: unknown[] = [];
+  static initialState = 'running'; static resumeWorks = true;
+  state = FakeAudioContext.initialState; closed = false; destination = { id: 'dest' }; connections: unknown[] = [];
+  gains: { gain: { value: number } }[] = []; resumeCalls = 0;
   constructor() { ctxInstances.push(this); }
   createAnalyser() { return { fftSize: 0, frequencyBinCount: 4, getByteFrequencyData() {} }; }
   createMediaStreamSource() { const c = this.connections; return { connect: (n: unknown) => c.push(n) }; }
-  resume() { return Promise.resolve(); } close() { this.closed = true; return Promise.resolve(); }
+  createGain() { const c = this.connections; const g = { gain: { value: 0 }, connect: (n: unknown) => c.push(n) }; this.gains.push(g); return g; }
+  resume() { this.resumeCalls++; if (FakeAudioContext.resumeWorks) this.state = 'running'; return Promise.resolve(); }
+  close() { this.closed = true; return Promise.resolve(); }
 }
 
 let getUserMedia: ReturnType<typeof vi.fn>;
@@ -54,6 +58,7 @@ const failWith = (msg: string) => vi.fn((_o: unknown, cb: (x?: unknown) => void)
 
 beforeEach(() => {
   storageData = {}; FakeMediaRecorder.instances = []; FakeMediaRecorder.payload = 5000; ctxInstances.length = 0;
+  FakeAudioContext.initialState = 'running'; FakeAudioContext.resumeWorks = true;
   getUserMedia = vi.fn(async () => new FakeStream([new FakeTrack()]));
   vi.stubGlobal('MediaRecorder', FakeMediaRecorder);
   vi.stubGlobal('AudioContext', FakeAudioContext);
@@ -77,6 +82,33 @@ describe('Browser Tab Audio (chrome.tabCapture)', () => {
     const ctx = ctxInstances[0];
     expect(ctx.connections).toContain(ctx.destination);               // routed to the speakers → user still hears it
     await r.stop();
+  });
+
+  it('resumes a suspended AudioContext (created in the click) and passes tab audio at gain 1.0', async () => {
+    FakeAudioContext.initialState = 'suspended';   // Brave autoplay policy in the overlay iframe
+    const { TabAudioRecorder } = await load();
+    const warn = vi.fn();
+    const r = new TabAudioRecorder(vi.fn(), undefined, warn);
+    await r.start();
+    const ctx = ctxInstances[0];
+    expect(ctx.resumeCalls).toBeGreaterThanOrEqual(1);
+    expect(ctx.state).toBe('running');                       // sound reaches the speakers again
+    expect(ctx.gains[0].gain.value).toBe(1.0);
+    expect(ctx.connections).toContain(ctx.destination);
+    expect(warn).toHaveBeenCalledWith(null);
+    await r.stop();
+  });
+
+  it('warns visibly (instead of silent recording) when playback stays suspended', async () => {
+    FakeAudioContext.initialState = 'suspended'; FakeAudioContext.resumeWorks = false;
+    const { TabAudioRecorder } = await load();
+    const warn = vi.fn();
+    const r = new TabAudioRecorder(vi.fn(), undefined, warn);
+    await r.start();
+    expect(warn.mock.calls.some((c) => typeof c[0] === 'string' && /could not be played back/.test(c[0]))).toBe(true);
+    expect(r.isActive()).toBe(true);                          // recording itself still runs
+    await r.stop();
+    expect(warn).toHaveBeenLastCalledWith(null);
   });
 
   it('emits valid chunks on the 8 s cadence with correct start times', async () => {
@@ -285,7 +317,7 @@ describe('LoopbackRecorder (system audio client)', () => {
     mockFetch(() => Promise.reject(new TypeError('fetch failed')) as never);
     const { LoopbackRecorder } = await load();
     const err = await new LoopbackRecorder(vi.fn(), vi.fn()).start().catch((e) => e);
-    expect(err).toMatchObject({ code: 'server' }); expect(err.message).toMatch(/npm run server/);
+    expect(err).toMatchObject({ code: 'server' }); expect(err.message).toMatch(/python start.py/);
   });
 
   it('surfaces a device-lost error from the sidecar through onError (after delivering the last text)', async () => {

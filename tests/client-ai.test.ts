@@ -68,7 +68,7 @@ describe('streamChat', () => {
   it('server offline → readable network error', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const { streamChat } = await import('../src/services/ai');
-    await expect(streamChat([{ role: 'user', content: 'hi' }], null, () => {})).rejects.toMatchObject({ code: 'network', message: expect.stringMatching(/Is it running/) });
+    await expect(streamChat([{ role: 'user', content: 'hi' }], null, () => {})).rejects.toMatchObject({ code: 'network', message: expect.stringMatching(/python start\.py/) });
   });
   it('cancel aborts the request and reports "Stopped."', async () => {
     fetchMock.mockImplementationOnce((_u: string, init: any) => new Promise((_ok, bad) => init.signal.addEventListener('abort', () => { const e = new Error('a'); e.name = 'AbortError'; bad(e); })));

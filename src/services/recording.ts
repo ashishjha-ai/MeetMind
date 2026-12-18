@@ -57,6 +57,8 @@ export abstract class StreamRecorder {
   constructor(
     protected onChunk: (blob: Blob, startMs: number) => void,
     protected onError?: (e: RecError, partial?: Blob | null) => void,
+    /** Called when tab audio is recording but cannot be played back to the speakers. */
+    protected onPlaybackWarning?: (msg: string | null) => void,
   ) {}
 
   static mime(): string | undefined {
@@ -71,22 +73,41 @@ export abstract class StreamRecorder {
     if (!mime) throw recErr('unsupported', 'Audio recording (MediaRecorder with WebM) is not supported in this browser.');
     this.stopping = null; this.failed = false; this.discardedChunks = 0;
 
-    const stream = await this.acquire();
+    // Create + resume the AudioContext NOW, synchronously inside the Start
+    // click. Creating it after the async tabCapture call loses the user
+    // gesture, so Brave/Chrome leaves it "suspended": the tab is captured
+    // (and muted locally) but nothing reaches the speakers — recording
+    // happens in silence. That was the v0.5.1 bug.
+    if (this.playback) {
+      try {
+        this.ctx = new AudioContext();
+        if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+      } catch { this.ctx = null; }
+    }
+
+    let stream: MediaStream;
+    try { stream = await this.acquire(); }
+    catch (e) { await this.ctx?.close().catch(() => {}); this.ctx = null; throw e; }
     const tracks = stream.getAudioTracks();
     if (!tracks.length) {
       stream.getTracks().forEach((t) => t.stop());
+      await this.ctx?.close().catch(() => {}); this.ctx = null;
       throw recErr('no-audio', this.noAudioMessage());
     }
     this.stream = stream;
     try {
       tracks[0].addEventListener('ended', () => this.fail(recErr('ended',
         'Audio capture ended (the captured tab was closed, or capture was stopped from the browser).')));
-      this.ctx = new AudioContext();
+      if (!this.ctx) this.ctx = new AudioContext();
       this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 64;
       const src = this.ctx.createMediaStreamSource(stream);
       src.connect(this.analyser);
-      if (this.playback) src.connect(this.ctx.destination); // user keeps hearing the tab
-      if (this.ctx.state === 'suspended') await this.ctx.resume().catch(() => {});
+      if (this.playback) {
+        // Passthrough at full volume so the user keeps hearing the tab.
+        const gain = this.ctx.createGain(); gain.gain.value = 1.0;
+        src.connect(gain); gain.connect(this.ctx.destination);
+        await this.ensurePlayback();
+      }
       this.fullParts = []; this.elapsedBase = 0;
       this.full = new MediaRecorder(stream, { mimeType: mime });
       this.full.ondataavailable = (e) => { if (e.data.size) this.fullParts.push(e.data); };
@@ -96,6 +117,25 @@ export abstract class StreamRecorder {
       await this.release();
       throw recErr('other', `Could not start recording: ${errorMessage(e)}`);
     }
+  }
+
+  /**
+   * Make sure the passthrough context is actually running. Retries on the
+   * next click/keypress inside the panel (a fresh user gesture) and warns
+   * visibly instead of recording in silence.
+   */
+  async ensurePlayback(): Promise<boolean> {
+    if (!this.playback || !this.ctx) return true;
+    if (this.ctx.state === 'suspended') await this.ctx.resume().catch(() => {});
+    const running = this.ctx.state === 'running';
+    if (running) { this.onPlaybackWarning?.(null); return true; }
+    this.onPlaybackWarning?.('Recording is running, but the tab sound could not be played back (browser blocked audio). Click anywhere in the MeetMind panel to bring the sound back.');
+    if (typeof document !== 'undefined') {
+      const retry = () => { void this.ensurePlayback(); };
+      document.addEventListener('pointerdown', retry, { once: true });
+      document.addEventListener('keydown', retry, { once: true });
+    }
+    return false;
   }
 
   private begin() { this.active = true; this.resumedAt = performance.now(); this.startChunk(); }
@@ -112,7 +152,7 @@ export abstract class StreamRecorder {
       else this.discardedChunks++; // empty/headers-only chunk: never sent to the server
     };
     rec.start(); this.chunk = rec;
-    this.timer = setTimeout(() => { if (this.active) { rec.stop(); this.startChunk(); } }, CHUNK_MS);
+    this.timer = setTimeout(() => { if (this.active) { if (rec.state !== 'inactive') rec.stop(); this.startChunk(); } }, CHUNK_MS);
   }
   private endChunk() {
     if (this.timer) clearTimeout(this.timer); this.timer = null;
@@ -120,8 +160,8 @@ export abstract class StreamRecorder {
     this.chunk = null;
   }
 
-  pause() { if (!this.active) return; this.elapsedBase = this.elapsed(); this.active = false; this.endChunk(); this.full?.pause(); }
-  resume() { if (this.active || !this.stream) return; this.full?.resume(); this.begin(); }
+  pause() { if (!this.active) return; this.elapsedBase = this.elapsed(); this.active = false; this.endChunk(); if (this.full?.state === 'recording') this.full.pause(); }
+  resume() { void this.ensurePlayback(); if (this.active || !this.stream) return; if (this.full?.state === 'paused') this.full.resume(); this.begin(); }
 
   /** Stops everything, releases every track, returns the full WebM recording (idempotent). */
   stop(): Promise<Blob | null> {
@@ -141,6 +181,7 @@ export abstract class StreamRecorder {
 
   private async release() {
     this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null;
+    this.onPlaybackWarning?.(null);
     await this.ctx?.close().catch(() => {}); this.ctx = null; this.analyser = null; this.full = null;
   }
 
@@ -271,7 +312,7 @@ async function loopFetch<T>(path: string, init: RequestInit | undefined, timeout
   let res: Response;
   try { res = await fetch(base + path, { ...init, signal: AbortSignal.timeout(timeoutMs) }); }
   catch (e) {
-    throw recErr('server', `Cannot reach the MeetMind server at ${base} (${errorMessage(e)}). Start it with "npm run server" (and python server/sidecar.py).`);
+    throw recErr('server', `Cannot reach the MeetMind server at ${base}. Start both services with: python start.py`);
   }
   const json = (await res.json().catch(() => ({}))) as T & { error?: string };
   return { ok: res.ok, status: res.status, json };
@@ -366,12 +407,16 @@ export class LoopbackRecorder {
   pause() {
     if (!this.active || this.paused) return;
     this.elapsedBase = this.elapsed(); this.paused = true;
-    void postJson('/api/loopback/pause', {}).catch((e) => this.onError(e as RecError));
+    // A failed pause must not kill the whole session in the UI while capture keeps
+    // running in the sidecar: revert local state and warn instead.
+    void postJson('/api/loopback/pause', {}).then((r) => { if (!r.ok) throw new Error(r.json.error || 'Pause failed.'); })
+      .catch((e) => { this.paused = false; this.resumedAt = performance.now(); this.opts.onWarning?.(`Pause did not reach the capture service (${errorMessage(e)}). Recording is still running.`); });
   }
   resume() {
     if (!this.active || !this.paused) return;
     this.paused = false; this.resumedAt = performance.now();
-    void postJson('/api/loopback/resume', {}).catch((e) => this.onError(e as RecError));
+    void postJson('/api/loopback/resume', {}).then((r) => { if (!r.ok) throw new Error(r.json.error || 'Resume failed.'); })
+      .catch((e) => { this.paused = true; this.opts.onWarning?.(`Resume did not reach the capture service (${errorMessage(e)}). Still paused.`); });
   }
 
   /** Stops capture, waits for the sidecar to transcribe the final partial chunk, drains the last text. */

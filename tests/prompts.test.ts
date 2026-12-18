@@ -42,3 +42,60 @@ describe('translation prompt / parser', () => {
     expect(m[1].content).toBe('<s id="s1">hi   there</s>'); expect(m[0].content).toMatch(/Roman/); expect(m[0].content).toMatch(/from English/);
   });
 });
+
+describe('Hindi translation (regression)', () => {
+  it('Hindi prompt demands Devanagari, not Roman Hindi', () => {
+    const m = translateMessages([{ id: 's1', text: 'We will finish this tomorrow.' }], 'Hindi', 'English');
+    expect(m[0].content).toMatch(/Devanagari/);
+    expect(m[0].content).toMatch(/Do not write Hindi in Roman/);
+  });
+  it('parses Devanagari output with single-quoted ids', () => {
+    const r = parseTranslation("<s id='s1'>हम इसे कल खत्म करेंगे।</s>", ['s1']);
+    expect(r.translations).toEqual([{ id: 's1', text: 'हम इसे कल खत्म करेंगे।' }]);
+    expect(r.missing).toEqual([]);
+  });
+  it('accepts plain untagged Hindi for a single-segment batch (small model behaviour)', () => {
+    const r = parseTranslation('हम इसे कल खत्म करेंगे।', ['s1']);
+    expect(r.translations).toEqual([{ id: 's1', text: 'हम इसे कल खत्म करेंगे।' }]);
+  });
+  it('does not guess mapping for untagged multi-segment output', () => {
+    const r = parseTranslation('पहली पंक्ति\nदूसरी पंक्ति', ['a', 'b']);
+    expect(r.translations).toEqual([]); expect(r.missing).toEqual(['a', 'b']);
+  });
+});
+
+describe('Roman Hinglish guard for Hindi mode (regression: Hindi selected, Hinglish came back)', () => {
+  it('flags Roman sentences, allows Devanagari with technical terms/names', async () => {
+    const { isMostlyRomanScript, hindiScriptProblem } = await import('../server/src/prompts');
+    expect(isMostlyRomanScript('Hum ise kal khatam karenge.')).toBe(true);
+    expect(isMostlyRomanScript('We will finish this tomorrow.')).toBe(true);
+    expect(isMostlyRomanScript('हम इसे कल खत्म करेंगे।')).toBe(false);
+    expect(isMostlyRomanScript('हम meeting कल खत्म करेंगे।')).toBe(false);
+    expect(isMostlyRomanScript('Ashish')).toBe(false);
+    expect(hindiScriptProblem('हम इसे कल खत्म करेंगे।')).toBe(false);
+    expect(hindiScriptProblem('ہم اسے کل ختم کریں گے')).toBe(true);
+  });
+  it('Hindi prompt shows a Devanagari example and calls Roman Hinglish wrong', () => {
+    const m = translateMessages([{ id: 's1', text: 'We will finish this tomorrow.' }], 'Hindi', 'English');
+    expect(m[0].content).toContain('हम इसे कल खत्म करेंगे');
+    expect(m[0].content).toMatch(/Roman Hinglish like .* is WRONG/);
+  });
+});
+
+describe('Urdu-script guard for Hindi mode', () => {
+  it('detects Urdu/Arabic script and not Devanagari', async () => {
+    const { containsUrduScript, isHindiTarget } = await import('../server/src/prompts');
+    expect(containsUrduScript('ہم اسے کل ختم کریں گے')).toBe(true);
+    expect(containsUrduScript('हम इसे कल खत्म करेंगे')).toBe(false);
+    expect(isHindiTarget('Hindi')).toBe(true);
+    expect(isHindiTarget('Hinglish (Roman script)')).toBe(false);
+  });
+  it('strict retry prompt calls out the Urdu mistake; Hinglish stays Roman', () => {
+    const strict = translateMessages([{ id: 's1', text: 'hello' }], 'Hindi', 'English', true);
+    expect(strict[0].content).toMatch(/previous answer came back in Urdu or Roman/);
+    expect(strict[0].content).toMatch(/Urdu language and Urdu\/Arabic script are strictly forbidden/);
+    const hinglish = translateMessages([{ id: 's1', text: 'hello' }], 'Hinglish (Roman script)', 'English');
+    expect(hinglish[0].content).toMatch(/Roman \(Latin\) script/);
+    expect(hinglish[0].content).not.toMatch(/Devanagari script \(हिन्दी\) only/);
+  });
+});

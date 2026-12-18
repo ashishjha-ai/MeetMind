@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AiError, runTask, type ActionItem, type LearnPack } from '../../services/ai';
+import GlassSelect from './GlassSelect';
 import { STATUSES, isDuplicate, loadTasks, newTaskId, saveTasks, type Task, type TaskStatus } from '../../services/tasks';
 
-interface Props { open: boolean; onClose: () => void; transcriptText: string; ocrText: string }
-type Tab = 'summary' | 'actions' | 'board' | 'learn' | 'notes' | 'ocr';
+interface Props { open: boolean; onClose: () => void; transcriptText: string; ocrText: string; autoSummaryNonce?: number; onSummary?: (text: string) => void }
+type Tab = 'summary' | 'actions' | 'board' | 'learn' | 'notes' | 'email' | 'ocr';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'summary', label: 'Summary' }, { id: 'actions', label: 'Action items' }, { id: 'board', label: 'Task board' },
-  { id: 'learn', label: 'Learn' }, { id: 'notes', label: 'Video notes' }, { id: 'ocr', label: 'OCR explain' },
+  { id: 'learn', label: 'Learn' }, { id: 'notes', label: 'Video notes' }, { id: 'email', label: '✉ Follow-up email' }, { id: 'ocr', label: 'OCR explain' },
 ];
 const msg = (e: unknown) => (e instanceof AiError ? e.message : (e as Error).message);
 
@@ -32,13 +33,22 @@ function JobBar({ busy, error, onRun, onCancel, label, disabled, hint }: { busy:
   </>;
 }
 
-function TextTool({ task, text, label, empty }: { task: 'summary' | 'notes'; text: string; label: string; empty: string }) {
+function TextTool({ task, text, label, empty, autoNonce = 0, onDone }: { task: 'summary' | 'notes' | 'email'; text: string; label: string; empty: string; autoNonce?: number; onDone?: (text: string) => void }) {
   const j = useJob<{ text: string; provider: string; model: string; inputTruncated?: boolean }>();
+  const [copied, setCopied] = useState(false);
+  const lastAuto = useRef(0);
+  // Auto-summary: App bumps autoNonce when recording stops with the toggle on.
+  useEffect(() => {
+    if (autoNonce && autoNonce !== lastAuto.current && text.trim()) { lastAuto.current = autoNonce; void j.run((s) => runTask(task, text, s)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoNonce]);
+  useEffect(() => { if (j.data?.text) onDone?.(j.data.text); }, [j.data, onDone]);
   return <div className="tool">
     <JobBar busy={j.busy} error={j.error} onRun={() => j.run((s) => runTask(task, text, s))} onCancel={j.cancel} label={label} disabled={!text.trim()} hint={text.trim() ? undefined : empty} />
+    {j.busy && <div className="skeleton" aria-hidden><i /><i /><i /></div>}
     {j.data && <article className="result"><div className="pre">{j.data.text}</div>
       <p className="hint">{j.data.provider} · {j.data.model}{j.data.inputTruncated ? ' · only the last part of a long transcript was used' : ''}</p>
-      <button className="link" onClick={() => navigator.clipboard.writeText(j.data!.text)}>Copy</button></article>}
+      <button className="link" onClick={() => { navigator.clipboard.writeText(j.data!.text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => {}); }}>{copied ? '✓ Copied' : 'Copy'}</button></article>}
   </div>;
 }
 
@@ -67,14 +77,16 @@ function Actions({ text }: { text: string }) {
         <div className="grid2">
           <input placeholder="Assignee (unassigned)" aria-label="Assignee" value={d.assignee ?? ''} onChange={(e) => upd(d._id, { assignee: e.target.value })} />
           <input placeholder="Deadline (none stated)" aria-label="Deadline" value={d.deadline ?? ''} onChange={(e) => upd(d._id, { deadline: e.target.value })} />
-          <select aria-label="Priority" value={d.priority ?? ''} onChange={(e) => upd(d._id, { priority: (e.target.value || null) as Draft['priority'] })}><option value="">Priority: not stated</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          <GlassSelect ariaLabel="Priority" value={d.priority ?? ''} onChange={(v) => upd(d._id, { priority: (v || null) as Draft['priority'] })}
+            options={[{ value: '', label: 'Priority: not stated' }, { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]} />
           <span className="lbl">{d.timestamp ? `at [${d.timestamp}]` : 'no timestamp'}</span>
         </div>
         {d.quote && <p className="quote">“{d.quote}”</p>}
         {d.kind === 'inferred' && <p className="warn">Unconfirmed: the model inferred this. Check it before saving.</p>}
       </div>
     ))}
-    {drafts.length > 0 && <div className="controls"><button className="primary" onClick={save} disabled={!drafts.some((d) => d.pick)}>Save selected to board</button></div>}
+    {drafts.length > 0 && <div className="controls"><button className="primary" onClick={save} disabled={!drafts.some((d) => d.pick)}>Save selected to board</button>
+      <button className="ghost" onClick={() => { const list = drafts.map((d) => `- [ ] ${d.title}${d.assignee ? ` — ${d.assignee}` : ''}${d.deadline ? ` (by ${d.deadline})` : ''}`).join('\n'); navigator.clipboard.writeText(list).catch(() => {}); }}>Copy list</button></div>}
     {saved && <div className="note ok" role="status">{saved}</div>}
     {j.data && <p className="hint">{j.data.provider} · {j.data.model}{j.data.dropped ? ` · ${j.data.dropped} unusable item(s) ignored` : ''}</p>}
   </div>;
@@ -94,10 +106,13 @@ function Board() {
       return <section key={col.id} className="col" aria-label={col.label}><h4>{col.label} <span className="lbl">{list.length}</span></h4>
         {list.map((t) => (
           <div key={t.id} className="card">
-            <input className="grow plain" aria-label="Task title" value={t.title} onChange={(e) => commit(tasks.map((x) => (x.id === t.id ? { ...x, title: e.target.value } : x)))} />
+            <label className="row"><input type="checkbox" aria-label={`Mark done: ${t.title}`} checked={t.status === 'done'}
+              onChange={(e) => commit(tasks.map((x) => (x.id === t.id ? { ...x, status: e.target.checked ? 'done' : 'todo' } : x)))} />
+            <input className={`grow plain ${t.status === 'done' ? 'done-title' : ''}`} aria-label="Task title" value={t.title} onChange={(e) => commit(tasks.map((x) => (x.id === t.id ? { ...x, title: e.target.value } : x)))} /></label>
             <div className="lbl">{t.assignee || 'Unassigned'} · {t.deadline || 'No deadline'}{t.priority ? ` · ${t.priority}` : ''}{t.timestamp ? ` · [${t.timestamp}]` : ''}{t.kind === 'inferred' ? ' · unconfirmed' : ''}</div>
             <div className="row">
-              <select aria-label={`Status of ${t.title}`} value={t.status} onChange={(e) => commit(tasks.map((x) => (x.id === t.id ? { ...x, status: e.target.value as TaskStatus } : x)))}>{STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+              <GlassSelect ariaLabel={`Status of ${t.title}`} value={t.status} onChange={(v) => commit(tasks.map((x) => (x.id === t.id ? { ...x, status: v as TaskStatus } : x)))}
+                options={STATUSES.map((s) => ({ value: s.id, label: s.label }))} />
               <button className="link danger" onClick={() => { if (confirm(`Delete “${t.title}”?`)) commit(tasks.filter((x) => x.id !== t.id)); }}>Delete</button>
             </div>
           </div>))}
@@ -127,25 +142,29 @@ function OcrExplain({ text }: { text: string }) {
   const [mode, setMode] = useState('explain'); const [lang, setLang] = useState('English');
   const j = useJob<{ text: string; provider: string; model: string }>();
   return <div className="tool">
-    <div className="row"><select aria-label="What to do with the OCR text" value={mode} onChange={(e) => setMode(e.target.value)}><option value="explain">Explain</option><option value="summarize">Summarize</option><option value="translate">Translate</option></select>
-      {mode === 'translate' && <select aria-label="Translate to" value={lang} onChange={(e) => setLang(e.target.value)}>{['English', 'Hindi', 'Hinglish (Roman script)', 'Spanish', 'French', 'German', 'Japanese', 'Korean', 'Arabic'].map((l) => <option key={l}>{l}</option>)}</select>}</div>
+    <div className="row"><GlassSelect ariaLabel="What to do with the OCR text" value={mode} onChange={setMode}
+        options={[{ value: 'explain', label: 'Explain' }, { value: 'summarize', label: 'Summarize' }, { value: 'translate', label: 'Translate' }]} />
+      {mode === 'translate' && <GlassSelect ariaLabel="Translate to" value={lang} onChange={setLang}
+        options={['English', 'Hindi', 'Hinglish (Roman script)', 'Spanish', 'French', 'German', 'Japanese', 'Korean', 'Arabic'].map((l) => ({ value: l, label: l }))} />}</div>
     <JobBar busy={j.busy} error={j.error} onRun={() => j.run((s) => runTask('ocr_explain', text, s, { mode, lang }))} onCancel={j.cancel} label="Run on OCR text" disabled={!text.trim()} hint={text.trim() ? `${text.length.toLocaleString()} characters of OCR / video text will be sent.` : 'Capture something with the OCR or Video text button first.'} />
     {j.data && <article className="result"><div className="pre">{j.data.text}</div><p className="hint">{j.data.provider} · {j.data.model}</p></article>}
   </div>;
 }
 
-export default function Tools({ open, onClose, transcriptText, ocrText }: Props) {
+export default function Tools({ open, onClose, transcriptText, ocrText, autoSummaryNonce = 0, onSummary }: Props) {
   const [tab, setTab] = useState<Tab>('summary');
+  useEffect(() => { if (autoSummaryNonce) setTab('summary'); }, [autoSummaryNonce]);
   return (
     <aside className={`panel ${open ? 'open' : ''}`} aria-hidden={!open} aria-label="AI tools" {...(open ? {} : { inert: '' as unknown as boolean })}>
       <header className="chat-head"><strong>AI tools</strong><button className="icon-btn sm" onClick={onClose} aria-label="Close tools">✕</button></header>
       <div className="tabs" role="tablist">{TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={`chip ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}>{t.label}</button>)}</div>
       <div className="panel-body">
-        {tab === 'summary' && <TextTool task="summary" text={transcriptText} label="Summarize meeting" empty="Record or capture a transcript first." />}
+        {tab === 'summary' && <TextTool task="summary" text={transcriptText} label="Summarize meeting" empty="Record or capture a transcript first." autoNonce={autoSummaryNonce} onDone={onSummary} />}
         {tab === 'actions' && <Actions text={transcriptText} />}
         {tab === 'board' && <Board />}
         {tab === 'learn' && <Learn text={transcriptText} />}
         {tab === 'notes' && <TextTool task="notes" text={transcriptText} label="Make timestamped notes" empty="Record or capture a transcript first." />}
+        {tab === 'email' && <TextTool task="email" text={transcriptText} label="Draft follow-up email" empty="Record or capture a transcript first." />}
         {tab === 'ocr' && <OcrExplain text={ocrText} />}
       </div>
     </aside>

@@ -75,7 +75,7 @@ describe('Tools: action items need confirmation', () => {
     render(<Tools open onClose={() => {}} transcriptText="" ocrText="" />); fireEvent.click(screen.getByRole('tab', { name: 'Task board' }));
     fireEvent.change(await screen.findByLabelText('New task title'), { target: { value: 'Write report' } }); fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect((store.mm_tasks as any[])?.[0]?.title).toBe('Write report'));
-    fireEvent.change(screen.getByLabelText('Status of Write report'), { target: { value: 'blocked' } }); await waitFor(() => expect((store.mm_tasks as any[])[0].status).toBe('blocked'));
+    fireEvent.click(screen.getByRole('button', { name: /Status of Write report/ })); fireEvent.click(screen.getByRole('option', { name: /Blocked/ })); await waitFor(() => expect((store.mm_tasks as any[])[0].status).toBe('blocked'));
     fireEvent.click(screen.getByText('Delete')); expect(confirm).toHaveBeenCalled(); await waitFor(() => expect(store.mm_tasks).toEqual([]));
   });
 });

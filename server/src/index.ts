@@ -5,7 +5,7 @@ import {
 } from './providers/index';
 import {
   TASKS, MAX_TASK_TEXT, TRANSLATE_MAX_CHARS, TRANSLATE_MAX_SEGMENTS, taskMessages, parseActions, parseLearn,
-  translateMessages, parseTranslation, type TaskName,
+  translateMessages, parseTranslation, isHindiTarget, hindiScriptProblem, pastMeetingsMessages, type PastLang, type TaskName,
 } from './prompts';
 
 // Minimal .env loader (server/.env) so no extra dependency is needed. Secrets are never required here: user keys arrive per request.
@@ -27,9 +27,11 @@ const sendErr = (res: http.ServerResponse, e: unknown) => {
   throw e;
 };
 const readBody = (req: http.IncomingMessage, limit: number) => new Promise<Buffer>((ok, bad) => {
-  const parts: Buffer[] = []; let n = 0;
-  req.on('data', (c: Buffer) => { n += c.length; if (n > limit) { bad(new Error('too_large')); req.destroy(); } else parts.push(c); });
-  req.on('end', () => ok(Buffer.concat(parts))); req.on('error', bad);
+  const parts: Buffer[] = []; let n = 0; let over = false;
+  // On overflow keep draining (discarding) instead of destroying the socket,
+  // so the client actually receives the 413 response instead of a network error.
+  req.on('data', (c: Buffer) => { n += c.length; if (n > limit) { over = true; parts.length = 0; } else if (!over) parts.push(c); });
+  req.on('end', () => (over ? bad(new Error('too_large')) : ok(Buffer.concat(parts)))); req.on('error', bad);
 });
 async function readJson<T>(req: http.IncomingMessage, limit: number): Promise<T> {
   const raw = (await readBody(req, limit)).toString('utf8');
@@ -82,7 +84,12 @@ const server = http.createServer(async (req, res) => {
     // ── POST /api/chat → selected provider (streaming plain text) ──
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       const { messages, context } = await readJson<{ messages?: { role: string; content: string }[]; context?: string | null }>(req, 2_000_000);
-      if (!Array.isArray(messages) || !messages.length) return send(res, 400, { error: 'messages required', code: 'bad_request' });
+      if (!Array.isArray(messages) || !messages.length
+        || messages.some((m) => !m || typeof m !== 'object' || typeof m.role !== 'string' || typeof m.content !== 'string')
+        || (context !== undefined && context !== null && typeof context !== 'string')) {
+        return send(res, 400, { error: 'messages must be a list of {role, content} text items.', code: 'bad_request' });
+      }
+      if (!messages.some((m) => m.role === 'user' && m.content.trim())) return send(res, 400, { error: 'Type a question first.', code: 'empty_input' });
       let provider: AiProvider;
       try { provider = createProvider(resolveConfig(req.headers)); } catch (e) { return sendErr(res, e); }
       const signal = abortOnClose(res);
@@ -119,10 +126,36 @@ const server = http.createServer(async (req, res) => {
       } catch (e) { return sendErr(res, e); }
     }
 
+    // ── POST /api/ai/past-meetings → answer from retrieved saved-meeting excerpts only ──
+    // The extension does the searching locally and sends ONLY the matching excerpts;
+    // full history never leaves the browser storage.
+    if (req.method === 'POST' && url.pathname === '/api/ai/past-meetings') {
+      const b = await readJson<{ question?: string; excerpts?: string; lang?: string }>(req, 200_000);
+      if (typeof b.question !== 'string' || !b.question.trim()) return send(res, 400, { error: 'Type a question first.', code: 'empty_input' });
+      if (typeof b.excerpts !== 'string' || !b.excerpts.trim()) return send(res, 400, { error: 'No saved-meeting excerpts were sent.', code: 'empty_input' });
+      const lang: PastLang = b.lang === 'hindi' || b.lang === 'hinglish' ? b.lang : 'english';
+      try {
+        const provider = createProvider(resolveConfig(req.headers));
+        const excerpts = b.excerpts.slice(0, 16000);
+        const ask = (strict: boolean) => provider.complete(
+          pastMeetingsMessages(b.question!.trim().slice(0, 1000), excerpts, lang, strict),
+          { signal: abortOnClose(res), timeoutMs: 90_000, maxTokens: 900, temperature: 0.1 });
+        let r = await ask(false);
+        let warning: string | undefined;
+        if (lang === 'hindi' && hindiScriptProblem(r.text)) {
+          // Same guard as translation: Hindi answers must be Devanagari, never Urdu/Roman.
+          const retry = await ask(true);
+          if (!hindiScriptProblem(retry.text)) r = retry;
+          else warning = 'The model answered in Urdu or Roman (Hinglish) script instead of Hindi (Devanagari). Try again, or use a stronger model in AI Settings.';
+        }
+        return send(res, 200, { text: r.text.trim(), warning, provider: provider.id, model: provider.model });
+      } catch (e) { return sendErr(res, e); }
+    }
+
     // ── /api/transcribe → Python sidecar (faster-whisper) ──────────────────
     if (req.method === 'POST' && url.pathname === '/api/transcribe') {
       const audio = await readBody(req, 25 * 1024 * 1024);
-      if (!audio.length) return send(res, 400, { error: 'empty audio' });
+      if (!audio.length) return send(res, 400, { error: 'empty audio', code: 'empty_input' });
       const lang = url.searchParams.get('language');
       const fwdUrl = `${SIDECAR_URL}/transcribe${lang ? `?language=${encodeURIComponent(lang)}` : ''}`;
       let up: Response;
@@ -130,14 +163,14 @@ const server = http.createServer(async (req, res) => {
         up = await fetch(fwdUrl, {
           method: 'POST',
           headers: { 'Content-Type': req.headers['content-type'] || 'audio/webm' },
-          body: audio,
+          body: audio as unknown as BodyInit, // Buffer is a valid fetch body in Node
           signal: AbortSignal.timeout(90_000),
         });
       } catch (e) {
-        return send(res, 503, { error: `Cannot reach transcription sidecar at ${SIDECAR_URL}. Make sure sidecar.py is running (python server/sidecar.py).` });
+        return send(res, 503, { error: `Transcription service is not running (cannot reach ${SIDECAR_URL}). Start both MeetMind services with: python start.py`, code: 'unreachable' });
       }
       const j = await up.json().catch(() => ({})) as { text?: string; error?: string; language?: string };
-      if (!up.ok) return send(res, up.status, { error: j.error || `Sidecar error ${up.status}` });
+      if (!up.ok) return send(res, up.status, { error: j.error || `Transcription service error (${up.status}).`, code: up.status >= 500 ? 'unreachable' : 'bad_request' });
       return send(res, 200, { text: j.text ?? '', language: j.language ?? '' });
     }
 
@@ -148,11 +181,11 @@ const server = http.createServer(async (req, res) => {
         up = await fetch(`${SIDECAR_URL}/ocr`, {
           method: 'POST',
           headers: { 'Content-Type': req.headers['content-type'] || 'application/json' },
-          body: await readBody(req, 30_000_000), // tab screenshots arrive as base64 PNG data URLs
+          body: (await readBody(req, 30_000_000)) as unknown as BodyInit, // tab screenshots arrive as base64 PNG data URLs
           signal: AbortSignal.timeout(60_000),
         });
       } catch (e) {
-        return send(res, 503, { error: 'OCR sidecar unavailable. Run: python server/sidecar.py' });
+        return send(res, 503, { error: 'OCR service is not running. Start both MeetMind services with: python start.py', code: 'unreachable' });
       }
       const j = await up.json().catch(() => ({}));
       return send(res, up.status, j);
@@ -170,12 +203,12 @@ const server = http.createServer(async (req, res) => {
         up = await fetch(`${SIDECAR_URL}${sidecarPath}`, {
           method: req.method || 'GET',
           headers: isPost ? { 'Content-Type': req.headers['content-type'] || 'application/json' } : undefined,
-          body: isPost ? await readBody(req, 1_000_000) : undefined,
+          body: isPost ? ((await readBody(req, 1_000_000)) as unknown as BodyInit) : undefined,
           // stop waits for the sidecar to transcribe the last partial chunk, so it gets a longer budget
           signal: AbortSignal.timeout(url.pathname.endsWith('/stop') ? 45_000 : 10_000),
         });
       } catch (e) {
-        return send(res, 503, { error: `Sidecar not reachable at ${SIDECAR_URL}. Start it with: python server/sidecar.py` });
+        return send(res, 503, { error: `Computer-audio service is not running (cannot reach ${SIDECAR_URL}). Start both MeetMind services with: python start.py`, code: 'unreachable' });
       }
       const j = await up.json().catch(() => ({ error: `Sidecar returned an invalid response (${up.status}).` }));
       return send(res, up.status, j);
@@ -197,10 +230,24 @@ const server = http.createServer(async (req, res) => {
       try {
         const provider = createProvider(resolveConfig(req.headers));
         const chars = segs.reduce((n, s) => n + s.text.length, 0);
-        const r = await provider.complete(translateMessages(segs, target, source), { signal: abortOnClose(res), timeoutMs: 90_000, temperature: 0.1, maxTokens: Math.min(4096, Math.max(512, Math.ceil(chars / 2) + 400 + segs.length * 20)) });
-        const p = parseTranslation(r.text, segs.map((s) => s.id));
+        const r = await provider.complete(translateMessages(segs, target, source), { signal: abortOnClose(res), timeoutMs: 90_000, temperature: 0.1, maxTokens: Math.min(4096, Math.max(768, chars + 400 + segs.length * 24)) }); // Devanagari output is token-heavy
+        let p = parseTranslation(r.text, segs.map((s) => s.id));
+        let warning: string | undefined;
+        if (isHindiTarget(target) && p.translations.some((t) => hindiScriptProblem(t.text))) {
+          // Small local models drift into Urdu script or Roman Hinglish for Hindi.
+          // Retry once stronger; never silently show either when Hindi was asked for.
+          const retry = await provider.complete(translateMessages(segs, target, source, true),
+            { signal: abortOnClose(res), timeoutMs: 90_000, temperature: 0, maxTokens: Math.min(4096, Math.max(768, chars + 400 + segs.length * 24)) });
+          const p2 = parseTranslation(retry.text, segs.map((s) => s.id));
+          const good = new Map(p2.translations.filter((t) => !hindiScriptProblem(t.text)).map((t) => [t.id, t.text]));
+          for (const t of p.translations) if (!hindiScriptProblem(t.text) && !good.has(t.id)) good.set(t.id, t.text);
+          const ids = segs.map((x) => x.id);
+          p = { translations: ids.filter((id) => good.has(id)).map((id) => ({ id, text: good.get(id)! })),
+                missing: ids.filter((id) => !good.has(id)) };
+          if (p.missing.length) warning = 'The model kept answering in Urdu or Roman (Hinglish) script instead of Hindi (Devanagari). Try again, or use a stronger model in AI Settings.';
+        }
         // A truncated reply means later segments may be cut: they are reported as missing instead of silently shortened.
-        return send(res, 200, { ...p, truncated: r.truncated, provider: provider.id, model: provider.model, ...(b.segments ? {} : { translated: p.translations[0]?.text ?? '' }) });
+        return send(res, 200, { ...p, truncated: r.truncated, warning, provider: provider.id, model: provider.model, ...(b.segments ? {} : { translated: p.translations[0]?.text ?? '' }) });
       } catch (e) { return sendErr(res, e); }
     }
 

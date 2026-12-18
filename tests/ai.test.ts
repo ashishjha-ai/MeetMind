@@ -48,10 +48,10 @@ describe('transcribeChunk → POST /api/transcribe', () => {
   });
 
   it('maps the sidecar-down 503 to an actionable message', async () => {
-    reply({ error: 'Cannot reach transcription sidecar at http://127.0.0.1:8788. Make sure sidecar.py is running (python server/sidecar.py).' }, 503);
+    reply({ error: 'Transcription service is not running. Start both MeetMind services with: python start.py' }, 503);
     const { transcribeChunk } = await import('../src/services/ai');
     const err = await transcribeChunk(new Blob([new Uint8Array(10)], { type: 'audio/webm' })).catch((e) => e);
-    expect(err.code).toBe('service'); expect(err.message).toMatch(/sidecar\.py/);
+    expect(err.code).toBe('service'); expect(err.message).toMatch(/python start.py/);
   });
 
   it('passes a sidecar error (e.g. decoder failure) through', async () => {
@@ -64,7 +64,7 @@ describe('transcribeChunk → POST /api/transcribe', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const { transcribeChunk } = await import('../src/services/ai');
     const err = await transcribeChunk(new Blob([new Uint8Array(10)], { type: 'audio/webm' })).catch((e) => e);
-    expect(err.code).toBe('network'); expect(err.message).toMatch(/npm run server/);
+    expect(err.code).toBe('network'); expect(err.message).toMatch(/python start.py/);
   });
 });
 

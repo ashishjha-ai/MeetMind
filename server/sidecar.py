@@ -28,6 +28,7 @@ import http.server
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,9 +39,56 @@ from urllib.parse import parse_qs, urlparse
 
 import loopback  # server/loopback.py (same folder)
 
+# Load server/.env (same folder as this file) so settings documented in the README,
+# e.g. TESSERACT_CMD / WHISPER_MODEL / SIDECAR_PORT, actually take effect.
+# Real environment variables win over the file.
+_env_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.exists(_env_file):
+    with open(_env_file, encoding="utf-8") as _f:
+        for _line in _f:
+            _m = re.match(r"^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$", _line)
+            if _m and _m.group(1) not in os.environ:
+                os.environ[_m.group(1)] = _m.group(2).strip("\"'")
+
 SIDECAR_PORT = int(os.environ.get("SIDECAR_PORT", 8788))
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "base")
 WEBM_MAGIC = b"\x1a\x45\xdf\xa3"
+MAX_TRANSCRIBE_BYTES = 25 * 1024 * 1024
+MAX_OCR_BYTES = 30 * 1024 * 1024
+# Whisper language codes the UI offers; anything else is a client error, not a 500.
+WHISPER_LANGUAGES = {"en", "hi", "zh", "fr", "de", "es", "ja", "ko", "pt", "ru", "ar"}
+OCR_LANG_RE = re.compile(r"^[a-z]{3}(\+[a-z]{3})*$")
+
+class MissingDependencyError(RuntimeError):
+    """A required Python package is not installed; the message tells the user how to fix it."""
+
+
+def av_version_problem(version):
+    """faster-whisper 1.2.1 passes metadata_errors= to av.open(); PyAV 19 removed
+    that argument, so av>=19 breaks EVERY transcription with a TypeError.
+    Returns a clear fix message, or None when the version is fine/unknown."""
+    try:
+        major = int(str(version).split(".")[0])
+    except (TypeError, ValueError):
+        return None
+    if major >= 19:
+        return (f"PyAV (av) {version} is too new for faster-whisper: transcription will fail. "
+                "Fix it by running this in the project folder (venv activated): "
+                "pip install -r server/requirements.txt")
+    return None
+
+
+def check_av_version():
+    """Startup self-check: warn loudly instead of failing on the first recording."""
+    try:
+        import importlib.metadata as md
+        problem = av_version_problem(md.version("av"))
+    except Exception:
+        return None
+    if problem:
+        print(f"[sidecar] WARNING: {problem}", flush=True)
+    return problem
+
 
 # ── Whisper (loaded once, lazily) ─────────────────────────────────────────────
 _whisper_model = None
@@ -52,7 +100,13 @@ def get_whisper():
     global _whisper_model
     with _whisper_lock:
         if _whisper_model is None:
-            from faster_whisper import WhisperModel  # lazy
+            try:
+                from faster_whisper import WhisperModel  # lazy
+            except ImportError:
+                raise MissingDependencyError(
+                    "faster-whisper is not installed in this Python. Activate the project "
+                    "virtual environment and run: pip install -r server/requirements.txt")
+            check_av_version()
             print(f"[sidecar] Loading faster-whisper model '{WHISPER_MODEL}' on CPU …", flush=True)
             _whisper_model = WhisperModel(
                 WHISPER_MODEL, device="cpu", compute_type="int8",
@@ -69,8 +123,16 @@ def whisper_transcribe(source, language=None):
     if language:
         kwargs["language"] = language
     with _transcribe_lock:
-        segments, info = model.transcribe(source, **kwargs)
-        text = " ".join(s.text.strip() for s in segments).strip()
+        try:
+            segments, info = model.transcribe(source, **kwargs)
+            text = " ".join(s.text.strip() for s in segments).strip()
+        except TypeError as e:
+            if "metadata_errors" in str(e):
+                raise MissingDependencyError(
+                    "PyAV (av) is too new for faster-whisper (version 19+ breaks transcription). "
+                    "Fix: activate the venv and run: pip install -r server/requirements.txt, "
+                    "then restart with: python start.py") from e
+            raise
     return text, info.language
 
 
@@ -164,14 +226,29 @@ def decode_image_payload(image: str):
 
 
 def run_ocr(body: dict) -> str:
-    pytesseract, Image = _ocr_modules()
     lang = body.get("lang", "eng")
+    if not isinstance(lang, str) or not OCR_LANG_RE.match(lang):
+        raise ValueError("Invalid OCR language. Use a code like 'eng' or 'hin+eng'.")
+    pytesseract, Image = _ocr_modules()
     if isinstance(body.get("image"), str) and body["image"]:
-        img = decode_image_payload(body["image"])           # tab screenshot sent by the extension
+        try:
+            img = decode_image_payload(body["image"])       # tab screenshot sent by the extension
+            img.load()
+        except Exception:
+            raise ValueError("The screenshot sent for OCR is not a valid image.")
+    elif "image" in body:
+        raise ValueError("The screenshot sent for OCR is empty or invalid.")
     else:
         from PIL import ImageGrab                           # legacy: grab the physical screen
         x, y, w, h = (body.get(k) for k in ("x", "y", "w", "h"))
-        img = ImageGrab.grab() if None in (x, y, w, h) else ImageGrab.grab(bbox=(int(x), int(y), int(x + w), int(y + h)))
+        if None in (x, y, w, h):
+            img = ImageGrab.grab()
+        elif all(isinstance(v, (int, float)) for v in (x, y, w, h)) and w > 0 and h > 0:
+            img = ImageGrab.grab(bbox=(int(x), int(y), int(x + w), int(y + h)))
+        else:
+            raise ValueError("OCR region x/y/w/h must be positive numbers.")
+    if img.size[0] * img.size[1] > 60_000_000:
+        raise ValueError("The image sent for OCR is too large.")
     img = img.convert("RGB")
     w_px, _ = img.size
     if w_px < 800:  # upscale small images for better accuracy
@@ -186,32 +263,65 @@ class SidecarHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print(f"[sidecar] {self.address_string()} {fmt % args}", flush=True)
 
+    def _origin_allowed(self) -> bool:
+        """Only the Node proxy (no Origin header) and the extension may call the sidecar.
+
+        Without this, any web page open in the browser could POST to 127.0.0.1:8788 and
+        e.g. grab a full-screen OCR or start computer-audio capture. The Host check
+        blocks DNS-rebinding hostnames, same as the Node server.
+        """
+        host = (self.headers.get("Host") or "").strip().lower()
+        host_ok = not host or re.match(r"^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$", host)
+        origin = (self.headers.get("Origin") or "").strip()
+        origin_ok = not origin or origin.startswith("chrome-extension://")
+        return bool(host_ok and origin_ok)
+
+    def _cors_headers(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin.startswith("chrome-extension://"):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
     def _send(self, code: int, body: dict):
         data = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(data)
 
     def do_OPTIONS(self):
+        if not self._origin_allowed():
+            return self._send(403, {"error": "Origin not allowed."})
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._cors_headers()
         self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def do_GET(self):
+        if not self._origin_allowed():
+            return self._send(403, {"error": "Origin not allowed."})
         p = urlparse(self.path)
         qs = parse_qs(p.query)
         try:
             if p.path == "/health":
-                return self._send(200, {"ok": True, "whisperModel": WHISPER_MODEL, "platform": sys.platform})
+                import importlib.util
+                return self._send(200, {
+                    "ok": True, "whisperModel": WHISPER_MODEL, "platform": sys.platform,
+                    "whisperReady": _whisper_model is not None,
+                    "whisperInstalled": importlib.util.find_spec("faster_whisper") is not None,
+                    "ocrInstalled": importlib.util.find_spec("pytesseract") is not None
+                                    and importlib.util.find_spec("PIL") is not None,
+                })
             if p.path in ("/loopback/status", "/loopback/devices"):
                 return self._send(200, get_capture().status())
             if p.path == "/loopback/events":
-                since = int((qs.get("since") or ["0"])[0] or 0)
+                try:
+                    since = max(0, int((qs.get("since") or ["0"])[0] or 0))
+                except ValueError:
+                    return self._send(400, {"error": "since must be a number."})
                 return self._send(200, get_capture().events_since((qs.get("session") or [""])[0], since))
             self._send(404, {"error": "not found"})
         except Exception:
@@ -220,9 +330,17 @@ class SidecarHandler(http.server.BaseHTTPRequestHandler):
             self._send(500, {"error": tb.splitlines()[-1]})
 
     def do_POST(self):
+        if not self._origin_allowed():
+            return self._send(403, {"error": "Origin not allowed."})
         p = urlparse(self.path)
         qs = parse_qs(p.query)
-        n = int(self.headers.get("Content-Length", 0) or 0)
+        try:
+            n = int(self.headers.get("Content-Length", 0) or 0)
+        except ValueError:
+            return self._send(400, {"error": "Invalid Content-Length."})
+        limit = MAX_OCR_BYTES if p.path == "/ocr" else MAX_TRANSCRIBE_BYTES
+        if n < 0 or n > limit:
+            return self._send(413, {"error": "Request too large."})
         body_bytes = self.rfile.read(n) if n > 0 else b""
         content_type = self.headers.get("Content-Type", "")
         try:
@@ -230,9 +348,13 @@ class SidecarHandler(http.server.BaseHTTPRequestHandler):
                 if not body_bytes:
                     return self._send(400, {"error": "empty audio"})
                 language = (qs.get("language") or [None])[0]
+                if language and language not in WHISPER_LANGUAGES:
+                    return self._send(400, {"error": f"Unsupported transcription language '{language}'."})
                 tmp = prepare_audio_file(body_bytes, content_type)
                 try:
                     text, lang = whisper_transcribe(tmp, language)
+                except MissingDependencyError as e:
+                    return self._send(503, {"error": str(e)})
                 finally:
                     try:
                         os.unlink(tmp)
@@ -248,9 +370,13 @@ class SidecarHandler(http.server.BaseHTTPRequestHandler):
                 try:
                     body = json.loads(body_bytes) if body_bytes else {}
                 except Exception:
-                    body = {}
+                    return self._send(400, {"error": "Request body is not valid JSON."})
+                if not isinstance(body, dict):
+                    return self._send(400, {"error": "Request body must be a JSON object."})
                 try:
                     text = run_ocr(body)
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
                 except RuntimeError as e:
                     return self._send(503, {"error": str(e)})
                 print(f"[sidecar] OCR ({body.get('lang', 'eng')}) → '{text[:80]}'", flush=True)
@@ -267,7 +393,9 @@ class SidecarHandler(http.server.BaseHTTPRequestHandler):
         try:
             body = json.loads(body_bytes) if body_bytes else {}
         except Exception:
-            body = {}
+            return self._send(400, {"error": "Request body is not valid JSON."})
+        if not isinstance(body, dict):
+            return self._send(400, {"error": "Request body must be a JSON object."})
         try:
             if path == "/loopback/start":
                 info = cap.start(device_id=body.get("device") or None, language=body.get("language") or None)
